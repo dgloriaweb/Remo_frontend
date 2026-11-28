@@ -27,7 +27,7 @@ const user_group_by_id = computed(() => {
 
 const user_by_id = computed(() => {
   const map = new Map();
-  for (const item of users) map.set(Number(item.user_id ?? item.id), item);
+  for (const item of users) map.set(Number(item.member_id ?? item.id), item);
   return map;
 });
 
@@ -51,8 +51,8 @@ const votes_count_by_entry_id = computed(() => {
   const seen = new Set();
   for (const item of votes) {
     const entry_id = Number(item.entry_id);
-    const user_id = Number(item.user_id);
-    const key = `${entry_id}:${user_id}`;
+    const member_id = Number(item.member_id);
+    const key = `${entry_id}:${member_id}`;
     if (seen.has(key)) continue;
     seen.add(key);
     map.set(entry_id, (map.get(entry_id) ?? 0) + 1);
@@ -63,7 +63,7 @@ const votes_count_by_entry_id = computed(() => {
 const ideas = computed(() => {
   return entries.map((entry) => {
     const entry_id = Number(entry.entry_id);
-    const user = user_by_id.value.get(Number(entry.user_id));
+    const user = user_by_id.value.get(Number(entry.member_id));
     const user_group_id = Number(entry.user_group_id);
     const user_group = user_group_by_id.value.get(user_group_id);
     const category_id = Number(entry.category_id);
@@ -73,7 +73,7 @@ const ideas = computed(() => {
     return {
       entry_id,
       title: entry.title,
-      user_id: Number(entry.user_id),
+      member_id: Number(entry.member_id),
       user_name: user?.name ?? "—",
       user_email: user?.email ?? "",
       user_group_id,

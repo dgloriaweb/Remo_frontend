@@ -42,7 +42,7 @@ const payload_preview = computed(() => {
     user_group_id: Number(form.value.user_group_id),
     status_id: Number(form.value.status_id),
     author: {
-      user_id: 0,
+      member_id: 0,
       name: '',
       email: '',
     },

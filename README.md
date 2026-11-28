@@ -18,6 +18,7 @@ phpmyadmin url: http://localhost:8084/phpmyadmin/
 - Users can view their own requests and their current statuses.
 
 ## TODO
+[ ] Should have projects, not just one. 
 [ ] member interface to add new items
 [ ] member interface to check status and maybe add follow-up message to items
 [ ] Add Developers some sort of admin interface where they see the top rated tasks and mark them as kanba board (in progress, not started, waiting, done, released) but that shouldn't be the same as the ticket status, this is internal
