@@ -2,6 +2,8 @@
 
  App to collect and manage feedback, suggestions and bugs all in one place
 
+Registration sends `VITE_APPLICATION_ID` from `.env` to the backend as `application_id`.
+
 phpmyadmin url: http://localhost:8084/phpmyadmin/
 
  ## Users
@@ -18,12 +20,27 @@ phpmyadmin url: http://localhost:8084/phpmyadmin/
 - Users can view their own requests and their current statuses.
 
 ## TODO
-[ ] member interface to add new items
+[x] Basic member interface to add new items through `POST /api/entries`.
+[x] Create the feedback database tables and connect the current data to the backend.
+[x] Add the API endpoints currently used by the frontend: category, status, user-group and entry lists, entry creation, and entry discussions.
+[x] Replace JSON imports in frontend views with backend API calls.
+[x] Review Laravel authentication and Fortify docs for email verification, password reset, and OTP options before implementation.
+[x] member connect to user_group 
+[x] member connect to user
+[x] member connect to application.
+[x] Remove the submitter-group field from the new feedback form and request payload.
+[x] Restrict `/add_entry` creation to users who are members of the current application.
+[x] Remove the now-redundant "A beküldéshez jelentkezz be" prompt from the new feedback form.
+[x] Add `user_group_id` to `member` so each application membership can have its own user group.
+[x] Remove `email` from the `member` table.
+[x] Should have applicatons, not just one. 
+[x] Add user_group to user
+[ ] Add a basic `/users` page to mock assigning membership. Restrict access to users in group 1 or 2.
 [ ] member interface to check status and maybe add follow-up message to items
 [ ] Add Developers some sort of admin interface where they see the top rated tasks and mark them as kanba board (in progress, not started, waiting, done, released) but that shouldn't be the same as the ticket status, this is internal
-[ ] Create database, add tables with current data (backend)
-[ ] Build api endpoints to manipulate data
-[ ] Replace json data with real data
+[ ] Add remaining API endpoints for feedback interactions, such as voting and creating discussions.
+[ ] Remove the status field from the new feedback form and request payload. Have the backend derive the group from the member's application membership and default new feedback to "Ellenőrzés alatt".
+[ ] Add account email verification codes, password reset, and related account recovery flows; use MailHog for local email testing and choose a production email provider.
 
 
 
