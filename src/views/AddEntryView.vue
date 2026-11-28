@@ -1,12 +1,21 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
+import { useAuthStore } from '../stores/auth.js'
+import { api_http } from '../lib/http.js'
 
-import categories from '../assets/json/category.json'
-import user_groups from '../assets/json/user_group.json'
-import statuses from '../assets/json/status.json'
+import { useCategories } from '../composables/useCategories.js'
+import { useUserGroups } from '../composables/useUserGroups.js'
+import { useStatuses } from '../composables/useStatuses.js'
 
 const default_user_group_id = 3 // Members
 const default_status_id = 1 // open_for_voting
+const { categories, categories_error } = useCategories()
+const { statuses, statuses_error } = useStatuses()
+const { user_groups, user_groups_error } = useUserGroups()
+const auth_store = useAuthStore()
+const is_submitting = ref(false)
+const submit_error = ref('')
+const submit_success = ref(false)
 
 const form = ref({
   type: 'suggestion',
@@ -32,29 +41,44 @@ watch(
 )
 
 const payload_preview = computed(() => {
-  const now = new Date().toISOString()
   return {
-    entry_id: 0,
     type: form.value.type,
     title: form.value.title,
     description: form.value.description,
     category_id: Number(form.value.category_id),
     user_group_id: Number(form.value.user_group_id),
     status_id: Number(form.value.status_id),
-    author: {
-      user_id: 0,
-      name: '',
-      email: '',
-    },
     teacher_name: form.value.teacher_name ?? '',
     teacher_instrument: form.value.teacher_instrument ?? '',
-    created_at: now,
   }
 })
 
-function on_submit() {
-  // Example-only view: for now we just keep a preview.
-  // Wire this to your backend later (POST /api/entries or similar).
+async function on_submit() {
+  if (is_submitting.value) return
+  is_submitting.value = true
+  submit_error.value = ''
+  submit_success.value = false
+
+  try {
+    await api_http.post('/entries', payload_preview.value, {
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Bearer ${auth_store.token}`,
+      },
+    })
+    submit_success.value = true
+    form.value.title = ''
+    form.value.description = ''
+    form.value.teacher_name = ''
+    form.value.teacher_instrument = ''
+  } catch (error) {
+    const validation_errors = error.response?.data?.errors
+    submit_error.value = validation_errors
+      ? Object.values(validation_errors).flat().join(' ')
+      : error.response?.data?.message ?? error.message ?? 'Could not save feedback.'
+  } finally {
+    is_submitting.value = false
+  }
 }
 </script>
 
@@ -77,6 +101,7 @@ function on_submit() {
 
           <label class="form-field">
             <span>Kinek szól?</span>
+            <span v-if="categories_error" class="text-error" role="alert">{{ categories_error }}</span>
             <select class="form-select form-control-full" v-model.number="form.category_id">
               <option v-for="cat in categories" :key="cat.category_id" :value="cat.category_id">
                 {{ cat.name }}
@@ -86,6 +111,7 @@ function on_submit() {
 
           <label class="form-field">
             <span>Beküldő csoport</span>
+            <span v-if="user_groups_error" class="text-error" role="alert">{{ user_groups_error }}</span>
             <select class="form-select form-control-full" v-model.number="form.user_group_id">
               <option
                 v-for="grp in user_groups"
@@ -99,6 +125,7 @@ function on_submit() {
 
           <label class="form-field">
             <span>Státusz</span>
+            <span v-if="statuses_error" class="text-error" role="alert">{{ statuses_error }}</span>
             <select class="form-select form-control-full" v-model.number="form.status_id">
               <option v-for="st in statuses" :key="st.status_id" :value="st.status_id">
                 {{ st.label }}
@@ -133,7 +160,12 @@ function on_submit() {
             Tanár mezők akkor kellenek, ha a címzett: <strong>Oktató</strong>.
           </div>
 
-          <button class="btn" type="submit">Mentés (később)</button>
+          <button class="btn" type="submit" :disabled="is_submitting || !auth_store.token">
+            {{ is_submitting ? 'Mentés…' : 'Mentés' }}
+          </button>
+          <p v-if="!auth_store.token" class="text-error" role="status">A beküldéshez jelentkezz be.</p>
+          <p v-if="submit_error" class="text-error" role="alert">{{ submit_error }}</p>
+          <p v-if="submit_success" class="text-success" role="status">Sikeres beküldés.</p>
         </section>
 
         <section class="entry-col-right">

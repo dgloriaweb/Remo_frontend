@@ -167,6 +167,38 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  border: 0;
+  background: rgba(127, 127, 127, 0.12);
+  cursor: pointer;
+}
+.user-menu {
+  position: relative;
+}
+.user-menu-popover {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 150px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  box-shadow: var(--shadow);
+}
+.user-menu-item {
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.user-menu-item:hover,
+.user-menu-item:focus-visible {
+  background: rgba(127, 127, 127, 0.12);
 }
 .icon-user {
   width: 20px;
@@ -225,6 +257,33 @@ body {
   padding: 16px;
   background: rgba(127, 127, 127, 0.08);
 }
+.entry-title-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.entry-title-button:hover,
+.entry-title-button:focus-visible {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.entry-detail {
+  margin-top: 8px;
+}
+.entry-detail-back {
+  justify-self: start;
+}
+.entry-detail-description {
+  white-space: pre-wrap;
+}
+.discussion-item {
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
 .home-pagination {
   margin-top: 20px;
   display: flex;
@@ -264,8 +323,8 @@ body {
   gap: 12px;
 }
 
-/* Login */
-.login-page {
+/* Authentication */
+.auth-page {
   max-width: 520px;
   margin: 40px auto;
   padding: 0 16px;

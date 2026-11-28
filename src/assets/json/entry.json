@@ -1,7 +1,7 @@
 [
   {
     "entry_id": 1,
-    "user_id": 101,
+    "member_id": 101,
     "type": "feature_request",
     "title": "Autoplay opció kikapcsolása",
     "description": "Lehessen kikapcsolni az autoplay-t a lejátszóban.",
@@ -14,7 +14,7 @@
   },
   {
     "entry_id": 2,
-    "user_id": 101,
+    "member_id": 101,
     "type": "feature_request",
     "title": "Dupla tap-re elindul / megáll",
     "description": "Mobilon/tableten dupla koppintásra lehessen indítani/megállítani a videót.",
@@ -27,7 +27,7 @@
   },
   {
     "entry_id": 3,
-    "user_id": 101,
+    "member_id": 101,
     "type": "bug",
     "title": "Kottából csak 2 sor látható",
     "description": "A kotta megjelenítésnél csak 2 sor látszik, a többi nem.",
@@ -40,7 +40,7 @@
   },
   {
     "entry_id": 4,
-    "user_id": 101,
+    "member_id": 101,
     "type": "suggestion",
     "title": "Videók végén ne legyen 10 mp reklám",
     "description": "A videók végén ne legyen kötelező 10 másodperces reklám/átvezető.",
@@ -53,7 +53,7 @@
   },
   {
     "entry_id": 5,
-    "user_id": 101,
+    "member_id": 101,
     "type": "feature_request",
     "title": "Megnézett videók jelölése + progress",
     "description": "A megtekintett videókat jelölje a rendszer, és látszódjon a haladás (progress).",
@@ -66,7 +66,7 @@
   },
   {
     "entry_id": 6,
-    "user_id": 101,
+    "member_id": 101,
     "type": "bug",
     "title": "Videók és gyakorló videók nincsenek szinkronban",
     "description": "A videók és a gyakorló videók tartalma / sorrendje nincs összhangban.",
@@ -79,7 +79,7 @@
   },
   {
     "entry_id": 7,
-    "user_id": 101,
+    "member_id": 101,
     "type": "feature_request",
     "title": "Hiányzik a kotta mint letölthető DOC/PDF (kezdő dob)",
     "description": "Legyen letölthető kotta DOC/PDF formátumban (pl. kezdő dob).",
@@ -92,7 +92,7 @@
   },
   {
     "entry_id": 8,
-    "user_id": 101,
+    "member_id": 101,
     "type": "feature_request",
     "title": "Jelzők a videókban gyakorlás ismétléshez",
     "description": "Lehessen jelzőket (markereket) beállítani a videókban, hogy a gyakorlatokat könnyen lehessen ismételni.",
@@ -105,7 +105,7 @@
   },
   {
     "entry_id": 9,
-    "user_id": 101,
+    "member_id": 101,
     "type": "suggestion",
     "title": "3. fejezet 2. lecke végét jobban ki kéne bontani",
     "description": "A 3/2 fejezet végét jobban ki kéne bontani szakmailag.",
@@ -118,7 +118,7 @@
   },
   {
     "entry_id": 10,
-    "user_id": 101,
+    "member_id": 101,
     "type": "bug",
     "title": "Belépéskor a mező legyen e-mail formátum",
     "description": "Belépéskor az input legyen email típus, mert így a böngésző nem ajánlja fel az autocomplete-et.",
@@ -131,7 +131,7 @@
   },
   {
     "entry_id": 11,
-    "user_id": 101,
+    "member_id": 101,
     "type": "bug",
     "title": "Jegyezzen meg / token ne járjon le naponta",
     "description": "A token ne járjon le minden nap, vagy legyen jól működő 'Jegyezzen meg' funkció.",
@@ -144,7 +144,7 @@
   },
   {
     "entry_id": 12,
-    "user_id": 101,
+    "member_id": 101,
     "type": "bug",
     "title": "Belépés után pár percig nem jönnek be a korlátozott tartalmak",
     "description": "Belépés után pár percig nem jönnek be a korlátozott tartalmak (pl. tananyag oldal), össze-vissza kell klikkelni mire megjelenik.",
@@ -157,7 +157,7 @@
   },
   {
     "entry_id": 13,
-    "user_id": 101,
+    "member_id": 101,
     "type": "suggestion",
     "title": "3/2 gyakorlat az egyik előző ismétlése (nem új anyag)",
     "description": "Nem fontos, de a 3/2 gyakorlat az egyik előző lecke ismétlése, nem az előző videókhoz tartozó anyag.",
@@ -170,7 +170,7 @@
   },
   {
     "entry_id": 14,
-    "user_id": 101,
+    "member_id": 101,
     "type": "bug",
     "title": "Mobilról belépve kidob a tabletről",
     "description": "Mikor belépek mobilról, kidob a tabletről (session kezelés).",
@@ -183,7 +183,7 @@
   },
   {
     "entry_id": 15,
-    "user_id": 101,
+    "member_id": 101,
     "type": "suggestion",
     "title": "Jegyezzen meg legyen alapértelmezetten bejelölve",
     "description": "A 'Jegyezzen meg' legyen default checked, mert könnyű elfelejteni, és így a belépés lassú/kényelmetlen.",
@@ -196,7 +196,7 @@
   },
   {
     "entry_id": 16,
-    "user_id": 101,
+    "member_id": 101,
     "type": "feature_request",
     "title": "Full screen: következő / előző gomb",
     "description": "Full screen videón legyen 'következő' és 'előző' gomb.",
@@ -209,7 +209,7 @@
   },
   {
     "entry_id": 17,
-    "user_id": 101,
+    "member_id": 101,
     "type": "bug",
     "title": "IV fejezet 1. lecke 10-12 videók alatt nem jó a kotta",
     "description": "IV fejezet 1. lecke 10-12 videók alatt nem jó a kotta.",
@@ -222,7 +222,7 @@
   },
   {
     "entry_id": 18,
-    "user_id": 101,
+    "member_id": 101,
     "type": "feature_request",
     "title": "Videók/gyakorlatok kedvencelése, mappákba gyűjtése",
     "description": "Lehessen gyakorlatokat vagy videókat kedvencelni, mappákba rendezni.",
@@ -235,7 +235,7 @@
   },
   {
     "entry_id": 19,
-    "user_id": 101,
+    "member_id": 101,
     "type": "suggestion",
     "title": "Kottákat az aktuális videó alá (ne az elmélet alá)",
     "description": "A kottákat ne az elméleti videók alá tegyétek, hanem az aktuális gyakorló videó alá (pl. 29-es kotta helye).",
@@ -248,7 +248,7 @@
   },
   {
     "entry_id": 20,
-    "user_id": 101,
+    "member_id": 101,
     "type": "suggestion",
     "title": "Teljes leckéhez tartozó kotta legyen egy konténerben a lecke alatt",
     "description": "A teljes leckéhez tartozó kotta lehetne egy konténerben a lecke alatt, az aktuális videóktól függetlenül.",
@@ -258,5 +258,57 @@
     "teacher_name": "",
     "teacher_instrument": "",
     "created_at": "2026-09-18T09:00:00Z"
+  },
+  {
+    "entry_id": 21,
+    "member_id": 101,
+    "type": "feature_request",
+    "title": "Monthly recurring subscriptions",
+    "description": "Monthly recurring billing cannot be configured for subscriptions.",
+    "category_id": 1,
+    "user_group_id": 3,
+    "status_id": 1,
+    "teacher_name": "",
+    "teacher_instrument": "",
+    "created_at": "2026-11-28T20:55:37Z"
+  },
+  {
+    "entry_id": 22,
+    "member_id": 101,
+    "type": "feature_request",
+    "title": "Payment feedback redirection",
+    "description": "Payment feedback is not redirected back, and there is no UI.",
+    "category_id": 1,
+    "user_group_id": 3,
+    "status_id": 1,
+    "teacher_name": "",
+    "teacher_instrument": "",
+    "created_at": "2026-11-28T20:55:37Z"
+  },
+  {
+    "entry_id": 23,
+    "member_id": 101,
+    "type": "feature_request",
+    "title": "Bug report interface",
+    "description": "There is no UI for bug reports.",
+    "category_id": 1,
+    "user_group_id": 3,
+    "status_id": 1,
+    "teacher_name": "",
+    "teacher_instrument": "",
+    "created_at": "2026-11-28T20:55:37Z"
+  },
+  {
+    "entry_id": 24,
+    "member_id": 101,
+    "type": "feature_request",
+    "title": "Recurring subscriptions for customer tasks",
+    "description": "Recurring subscriptions cannot be configured for customer tasks.",
+    "category_id": 1,
+    "user_group_id": 3,
+    "status_id": 1,
+    "teacher_name": "",
+    "teacher_instrument": "",
+    "created_at": "2026-11-28T20:55:37Z"
   }
 ]

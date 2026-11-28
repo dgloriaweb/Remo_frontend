@@ -1,22 +1,32 @@
 <script setup>
 import { computed, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth.js'
 
 const auth_store = useAuthStore()
+const route = useRoute()
+const router = useRouter()
 
 const email = ref('')
 const password = ref('')
+const login_error = ref(null)
 
 const can_submit = computed(() => email.value.trim().length > 0 && password.value.length > 0)
 
 async function on_submit() {
   if (!can_submit.value || auth_store.is_loading) return
-  await auth_store.login(email.value, password.value)
+  login_error.value = null
+  if (!(await auth_store.login(email.value, password.value))) {
+    login_error.value = auth_store.last_error
+  } else {
+    const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/'
+    await router.replace(redirect)
+  }
 }
 </script>
 
 <template>
-  <main class="login-page">
+  <main class="auth-page">
     <h1>Login</h1>
 
     <form class="card" @submit.prevent="on_submit">
@@ -39,8 +49,9 @@ async function on_submit() {
         {{ auth_store.is_loading ? 'Signing in…' : 'Sign in' }}
       </button>
 
-      <p v-if="auth_store.last_error" class="text-error">{{ auth_store.last_error }}</p>
+      <p v-if="login_error" class="text-error" role="alert">{{ login_error }}</p>
       <p v-else-if="auth_store.user" class="text-success">Signed in.</p>
+      <p><RouterLink to="/register">Create an account</RouterLink></p>
     </form>
   </main>
 </template>
