@@ -53,7 +53,7 @@ async function on_logout() {
       <h1>
         <RouterLink class="brand-link" to="/">
           <img class="brand-logo" src="/drum-guitar-logo.png" alt="" aria-hidden="true" />
-          <span>Zenelek Pulzus</span>
+          <span>Zenélek Pulzus</span>
         </RouterLink>
       </h1>
       <div v-if="is_mobile_view" class="mobile-menu-controls">
