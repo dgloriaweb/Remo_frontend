@@ -1,11 +1,15 @@
 import { defineStore } from 'pinia'
 import { auth_http } from '../lib/http.js'
+import { migrateSessionStorageKey } from '../lib/storage.js'
 
 const login_path = import.meta.env.VITE_AUTH_LOGIN_PATH ?? '/login'
 const register_path = import.meta.env.VITE_AUTH_REGISTER_PATH ?? '/register'
 const application_id = Number(import.meta.env.VITE_APPLICATION_ID)
-const session_token_key = 'remo.auth.token'
-const session_user_key = 'remo.auth.user'
+const session_token_key = 'application.auth.token'
+const session_user_key = 'application.auth.user'
+
+migrateSessionStorageKey(session_token_key, ['feedback.auth.token'])
+migrateSessionStorageKey(session_user_key, ['feedback.auth.user'])
 
 function read_session_user() {
   try {

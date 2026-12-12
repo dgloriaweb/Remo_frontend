@@ -1,0 +1,154 @@
+{
+  "frontend": {
+    "entries_page_heading": {
+      "en": "Ideas and suggestions",
+      "hu": "Ötletek és javaslatok"
+    },
+    "status_under_review": {
+      "en": "Under review",
+      "hu": "Felülvizsgálat alatt"
+    },
+    "new_feedback": {
+      "en": "New feedback",
+      "hu": "Új visszajelzés"
+    },
+    "home_login_prompt": {
+      "en": "Please sign in to submit an idea",
+      "hu": "Ötlet beküldéséhez kérlek jelentkezz be"
+    },
+    "home_loading_feedback": {
+      "en": "Loading feedback…",
+      "hu": "Visszajelzések betöltése…"
+    },
+    "home_sort_label": {
+      "en": "Sort by:",
+      "hu": "Rendezés:"
+    },
+    "home_sort_most_votes": {
+      "en": "Most votes",
+      "hu": "Legtöbb szavazat"
+    },
+    "home_sort_fewest_votes": {
+      "en": "Fewest votes",
+      "hu": "Legkevesebb szavazat"
+    },
+    "home_sort_newest": {
+      "en": "Newest first",
+      "hu": "Legújabb elöl"
+    },
+    "home_sort_oldest": {
+      "en": "Oldest first",
+      "hu": "Legrégebbi elöl"
+    },
+    "home_category_label": {
+      "en": "Category:",
+      "hu": "Címzett:"
+    },
+    "home_status_label": {
+      "en": "Status:",
+      "hu": "Státusz:"
+    },
+    "home_filter_all": {
+      "en": "All",
+      "hu": "Mind"
+    },
+    "home_back_to_list": {
+      "en": "Back to list",
+      "hu": "Vissza a listához"
+    },
+    "home_type_label": {
+      "en": "Type:",
+      "hu": "Típus:"
+    },
+    "home_submitted_by": {
+      "en": "Submitted by:",
+      "hu": "Beküldte:"
+    },
+    "home_vote_count": {
+      "en": "Votes:",
+      "hu": "Szavazatok száma:"
+    },
+    "home_submitted_at": {
+      "en": "Submitted:",
+      "hu": "Beküldés dátuma:"
+    },
+    "home_teacher_label": {
+      "en": "Teacher:",
+      "hu": "Tanár:"
+    },
+    "home_comments_heading": {
+      "en": "Comments",
+      "hu": "Hozzászólások"
+    },
+    "home_loading_comments": {
+      "en": "Loading comments…",
+      "hu": "Hozzászólások betöltése…"
+    },
+    "home_no_comments": {
+      "en": "No comments yet.",
+      "hu": "Még nincs hozzászólás."
+    },
+    "home_details": {
+      "en": "Details",
+      "hu": "Részletek"
+    },
+    "home_no_feedback": {
+      "en": "There is no feedback to display yet.",
+      "hu": "Még nincs megjeleníthető visszajelzés."
+    },
+    "home_previous": {
+      "en": "Previous",
+      "hu": "Vissza"
+    },
+    "home_next": {
+      "en": "Next",
+      "hu": "Tovább"
+    },
+    "home_discussions_error": {
+      "en": "Could not load discussions.",
+      "hu": "Nem sikerült betölteni a hozzászólásokat."
+    },
+    "contribute_page_heading": {
+      "en": "Contribute",
+      "hu": "Közreműködés"
+    },
+    "ui_language_label": {
+      "en": "Interface language",
+      "hu": "Felület nyelve"
+    },
+    "select_language": {
+      "en": "Select a language",
+      "hu": "Válassz nyelvet"
+    },
+    "download_translation": {
+      "en": "Download translation",
+      "hu": "Fordítás letöltése"
+    },
+    "upload_translation": {
+      "en": "Upload a translation",
+      "hu": "Fordítás feltöltése"
+    },
+    "upload_description": {
+      "en": "Upload a valid JSON translation file. Files are sent to the server for review.",
+      "hu": "Tölts fel egy érvényes JSON fordításfájlt. A fájlokat a szerver ellenőrzésre fogadja."
+    },
+    "localisation": {
+      "en": "Localisation",
+      "hu": "Lokalizáció"
+    }
+  },
+  "backend": {
+    "member_only_entry_creation": {
+      "en": "Only members can create new entries.",
+      "hu": "Csak tagok hozhatnak letre uj bejegyzest."
+    }
+  },
+  "database": {
+    "categories": {
+      "name": {
+        "en": "Developers",
+        "hu": "Fejlesztők"
+      }
+    }
+  }
+}

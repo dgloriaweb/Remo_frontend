@@ -41,13 +41,24 @@ phpmyadmin url: http://localhost:8084/phpmyadmin/
 [ ] Add remaining API endpoints for feedback interactions, such as voting and creating discussions.
 [ ] Remove the status field from the new feedback form and request payload. Have the backend derive the group from the member's application membership and default new feedback to "Ellenőrzés alatt".
 [ ] Add account email verification codes, password reset, and related account recovery flows; use MailHog for local email testing and choose a production email provider.
+[ ] Add translation file saving endpoint on backend, set button on frontend to use it
 
+#### Upload translation file validations
+[ ] Generate filenames server-side.
+[ ] Restrict file size.
+[ ] Validate using json_decode().
+[ ] Render translations as text, never using v-html.
+[ ] Restrict directory permissions
 
 
 Add hozza a ticketekhez: 
-- az elofizetesnel nem lehet havi ismetlodot beallitani
 - a fizetesnel a visszajelzesesek nincsenek visszairanyitva, nincs UI
 - a hibanal szinten nincs ui
 - az ugyfeladatoknal sem lehet beallitani a megujulo elofizetest
 
-
+#### Examples for translation
+Ötletek és javaslatok
+Felülvizsgálat alatt
+Új visszajelzés
+"name": "Fejleszt\u0151k",  -- from database
+'message' => 'Csak tagok hozhatnak letre uj bejegyzest.', -- from backend response

@@ -7,6 +7,7 @@ import { useCategories } from "../composables/useCategories.js";
 import { useEntries } from "../composables/useEntries.js";
 import { useStatuses } from "../composables/useStatuses.js";
 import { useUserGroups } from "../composables/useUserGroups.js";
+import { interface_language, translate } from "../lib/translations.js";
 
 const sort_value = ref("top-votes");
 const target_category = ref("all");
@@ -20,6 +21,7 @@ const discussions_errors = ref({});
 const discussions_loading = ref(false);
 const selected_entry = ref(null);
 const auth_store = useAuthStore();
+const text = (key, fallback) => translate(key, fallback, interface_language.value);
 
 async function open_entry(idea) {
   selected_entry.value = idea;
@@ -36,7 +38,7 @@ async function open_entry(idea) {
     discussions_by_entry_id.value[entry_id] = discussions;
   } catch (error) {
     discussions_errors.value[entry_id] =
-      error.response?.data?.message ?? 'Could not load discussions.';
+      error.response?.data?.message ?? text('home_discussions_error', 'Could not load discussions.');
   } finally {
     discussions_loading.value = false;
   }
@@ -83,7 +85,7 @@ const ideas = computed(() => {
       member_id: Number(entry.member_id),
       user_name: entry.member?.name ?? "—",
       user_group_id,
-      user_group_label: user_group?.label ?? String(user_group_id),
+      user_group_label: user_group?.code ?? String(user_group_id),
       category_id,
       category_label: category?.name ?? String(category_id),
       votes: vote_count,
@@ -137,34 +139,47 @@ const sorted_ideas = computed(() => {
 </script>
 
 <template>
-  <main class="home-page">
+  <main class="page">
     <header class="home-header">
-      <h1>Zenelek Pulzus</h1>
+      <RouterLink v-if="!auth_store.user || !auth_store.token" to="/login" class="home-login-prompt">
+      {{ text('home_login_prompt', 'Please sign in to submit an idea') }}
+      </RouterLink>
     </header>
 
     <section class="home-content">
-      <h2>Ötletek és javaslatok</h2>
+      <div class="home-section-header">
+        <h2>{{ text('entries_page_heading', 'Ideas and suggestions') }}</h2>
+        <RouterLink
+          v-if="auth_store.user && auth_store.token"
+          class="btn btn-secondary"
+          to="/add_entry"
+          :aria-label="text('new_feedback', 'New feedback')"
+          :title="text('new_feedback', 'New feedback')"
+        >
+          <span>{{ text('new_feedback', 'New feedback') }}</span>
+        </RouterLink>
+      </div>
       <p v-if="categories_error" class="text-error" role="alert">{{ categories_error }}</p>
       <p v-if="statuses_error" class="text-error" role="alert">{{ statuses_error }}</p>
       <p v-if="user_groups_error" class="text-error" role="alert">{{ user_groups_error }}</p>
       <p v-if="entries_error" class="text-error" role="alert">{{ entries_error }}</p>
-      <p v-else-if="entries_loading">Visszajelzések betöltése…</p>
+      <p v-else-if="entries_loading">{{ text('home_loading_feedback', 'Loading feedback…') }}</p>
 
       <div class="home-controls">
         <label class="form-field">
-          <span>Rendezés:</span>
-          <select class="form-select form-control-full" v-model="sort_value">
-            <option value="top-votes">Legtöbb szavazat</option>
-            <option value="lowest-votes">Legkevesebb szavazat</option>
-            <option value="newest">Legújabb elöl</option>
-            <option value="oldest">Legrégebbi elöl</option>
+          <span>{{ text('home_sort_label', 'Sort by:') }}</span>
+          <select class="form-control form-control-full" v-model="sort_value">
+            <option value="top-votes">{{ text('home_sort_most_votes', 'Most votes') }}</option>
+            <option value="lowest-votes">{{ text('home_sort_fewest_votes', 'Fewest votes') }}</option>
+            <option value="newest">{{ text('home_sort_newest', 'Newest first') }}</option>
+            <option value="oldest">{{ text('home_sort_oldest', 'Oldest first') }}</option>
           </select>
         </label>
 
         <label class="form-field">
-          <span>Címzett:</span>
-          <select class="form-select form-control-full" v-model="target_category">
-            <option value="all">Mind</option>
+          <span>{{ text('home_category_label', 'Category:') }}</span>
+          <select class="form-control form-control-full" v-model="target_category">
+            <option value="all">{{ text('home_filter_all', 'All') }}</option>
             <option
               v-for="cat in categories"
               :key="cat.category_id"
@@ -176,9 +191,9 @@ const sorted_ideas = computed(() => {
         </label>
 
         <label class="form-field">
-          <span>Státusz:</span>
-          <select class="form-select form-control-full" v-model="target_status">
-            <option value="all">Mind</option>
+          <span>{{ text('home_status_label', 'Status:') }}</span>
+          <select class="form-control form-control-full" v-model="target_status">
+            <option value="all">{{ text('home_filter_all', 'All') }}</option>
             <option
               v-for="st in statuses"
               :key="st.status_id"
@@ -191,19 +206,19 @@ const sorted_ideas = computed(() => {
       </div>
 
       <section v-if="selected_entry" class="entry-detail card">
-        <button class="btn entry-detail-back" type="button" @click="close_entry">← Vissza a listához</button>
+        <button class="btn btn-secondary entry-detail-back" type="button" @click="close_entry">← {{ text('home_back_to_list', 'Back to list') }}</button>
         <h2>{{ selected_entry.title }}</h2>
-        <p><strong>Típus:</strong> {{ selected_entry.type }}</p>
-        <p><strong>Beküldte:</strong> {{ selected_entry.user_name }} ({{ selected_entry.user_group_label }})</p>
-        <p><strong>Címzett:</strong> {{ selected_entry.category_label }}</p>
-        <p><strong>Státusz:</strong> {{ selected_entry.status_label }}</p>
-        <p><strong>Szavazatok száma:</strong> {{ selected_entry.votes }}</p>
-        <p><strong>Beküldés dátuma:</strong> {{ new Date(selected_entry.created_at).toLocaleString() }}</p>
+        <p><strong>{{ text('home_type_label', 'Type:') }}</strong> {{ selected_entry.type }}</p>
+        <p><strong>{{ text('home_submitted_by', 'Submitted by:') }}</strong> {{ selected_entry.user_name }} ({{ selected_entry.user_group_label }})</p>
+        <p><strong>{{ text('home_category_label', 'Category:') }}</strong> {{ selected_entry.category_label }}</p>
+        <p><strong>{{ text('home_status_label', 'Status:') }}</strong> {{ selected_entry.status_label }}</p>
+        <p><strong>{{ text('home_vote_count', 'Votes:') }}</strong> {{ selected_entry.votes }}</p>
+        <p><strong>{{ text('home_submitted_at', 'Submitted:') }}</strong> {{ new Date(selected_entry.created_at).toLocaleString(interface_language.value) }}</p>
         <p class="entry-detail-description">{{ selected_entry.description }}</p>
-        <p v-if="selected_entry.teacher_name"><strong>Tanár:</strong> {{ selected_entry.teacher_name }} · {{ selected_entry.teacher_instrument }}</p>
+        <p v-if="selected_entry.teacher_name"><strong>{{ text('home_teacher_label', 'Teacher:') }}</strong> {{ selected_entry.teacher_name }} · {{ selected_entry.teacher_instrument }}</p>
 
-        <h3>Hozzászólások</h3>
-        <p v-if="discussions_loading">Hozzászólások betöltése…</p>
+        <h3>{{ text('home_comments_heading', 'Comments') }}</h3>
+        <p v-if="discussions_loading">{{ text('home_loading_comments', 'Loading comments…') }}</p>
         <p v-else-if="discussions_errors[selected_entry.entry_id]" class="text-error" role="alert">
           {{ discussions_errors[selected_entry.entry_id] }}
         </p>
@@ -217,7 +232,7 @@ const sorted_ideas = computed(() => {
             <p>{{ discussion.comment }}</p>
             <small>{{ new Date(discussion.created_at).toLocaleString() }}</small>
           </article>
-          <p v-if="discussions_by_entry_id[selected_entry.entry_id]?.length === 0">Még nincs hozzászólás.</p>
+          <p v-if="discussions_by_entry_id[selected_entry.entry_id]?.length === 0">{{ text('home_no_comments', 'No comments yet.') }}</p>
         </template>
       </section>
 
@@ -229,23 +244,23 @@ const sorted_ideas = computed(() => {
         >
           <h3><button class="entry-title-button" type="button" @click="open_entry(idea)">{{ idea.title }}</button></h3>
           <p>
-            <p><strong>Beküldte: {{ idea.user_name }} </strong><span><small>({{ idea.user_group_label }})</small></span></p>
+            <p><strong>{{ text('home_submitted_by', 'Submitted by:') }} {{ idea.user_name }} </strong><span><small>({{ idea.user_group_label }})</small></span></p>
           </p>
-          <p><strong>Címzett:</strong> {{ idea.category_label }}</p>
-          <p><strong>Szavazatok száma:</strong> {{ idea.votes }}</p>
-          <p><strong>Státusz:</strong> {{ idea.status_label }}</p>
+          <p><strong>{{ text('home_category_label', 'Category:') }}</strong> {{ idea.category_label }}</p>
+          <p><strong>{{ text('home_vote_count', 'Votes:') }}</strong> {{ idea.votes }}</p>
+          <p><strong>{{ text('home_status_label', 'Status:') }}</strong> {{ idea.status_label }}</p>
           <p>
             <button class="entry-title-button" type="button" @click="open_entry(idea)">
-              💬 {{ idea.comments_count }} hozzászólás · Részletek
+              💬 {{ idea.comments_count }} {{ text('home_comments_heading', 'Comments') }} · {{ text('home_details', 'Details') }}
             </button>
           </p>
         </article>
       </div>
-      <p v-if="!entries_loading && !entries_error && sorted_ideas.length === 0">Még nincs megjeleníthető visszajelzés.</p>
+      <p v-if="!entries_loading && !entries_error && sorted_ideas.length === 0">{{ text('home_no_feedback', 'There is no feedback to display yet.') }}</p>
 
       <div class="home-pagination">
-        <button class="btn" disabled>Vissza</button>
-        <button class="btn" disabled>Tovább</button>
+        <button class="btn btn-secondary" disabled>{{ text('home_previous', 'Previous') }}</button>
+        <button class="btn btn-secondary" disabled>{{ text('home_next', 'Next') }}</button>
       </div>
     </section>
   </main>

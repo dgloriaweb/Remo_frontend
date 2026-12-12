@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { handleHttpError } from './errorHandler.js'
 
 const default_api_base_url = '/api'
 const default_db_api_base_url = '/api'
@@ -15,6 +16,14 @@ export const api_http = axios.create({
     'Content-Type': 'application/json',
   },
 })
+
+api_http.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (typeof window !== 'undefined') handleHttpError(error)
+    return Promise.reject(error)
+  },
+)
 
 export const auth_http = axios.create({
   baseURL: api_base_url,
