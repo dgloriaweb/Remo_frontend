@@ -26,31 +26,36 @@ async function on_submit() {
 </script>
 
 <template>
-  <main class="auth-page">
+  <main class="page">
     <h1>Login</h1>
 
-    <form class="card" @submit.prevent="on_submit">
+    <form
+      class="card"
+      style="width: 100%; max-width: 520px; box-sizing: border-box; margin-inline: auto"
+      @submit.prevent="on_submit"
+    >
       <label class="form-field">
         <span>Email</span>
-        <input class="form-input form-control-full" v-model="email" type="email" autocomplete="email" />
+        <p v-if="login_error" id="login-error" class="field-error" role="alert">{{ login_error }}</p>
+        <input class="form-control form-control-full" v-model="email" type="email" autocomplete="email" :aria-describedby="login_error ? 'login-error' : undefined" />
       </label>
 
       <label class="form-field">
         <span>Password</span>
         <input
-          class="form-input form-control-full"
+          class="form-control form-control-full"
           v-model="password"
           type="password"
           autocomplete="current-password"
+          :aria-describedby="login_error ? 'login-error' : undefined"
         />
       </label>
 
-      <button class="btn" type="submit" :disabled="!can_submit || auth_store.is_loading">
+      <button class="btn btn-primary" type="submit" :disabled="!can_submit || auth_store.is_loading">
         {{ auth_store.is_loading ? 'Signing in…' : 'Sign in' }}
       </button>
 
-      <p v-if="login_error" class="text-error" role="alert">{{ login_error }}</p>
-      <p v-else-if="auth_store.user" class="text-success">Signed in.</p>
+      <p v-if="!login_error && auth_store.user && auth_store.token" class="text-success">Signed in.</p>
       <p><RouterLink to="/register">Create an account</RouterLink></p>
     </form>
   </main>

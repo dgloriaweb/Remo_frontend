@@ -23,6 +23,10 @@ These rules apply to all work in this repository.
 - Treat an existing user edit that replaces or removes a suggested change as a refusal of that suggestion. Do not restore or reapply it unless the user asks.
 - If you notice a bug or fault outside the current task, report it to the user without changing it.
 
+## CSS changes
+
+- Before adding a CSS rule, check whether removing or simplifying an existing style can achieve the result. Avoid stacking duplicate or overriding rules, which can cause styles to be ignored or overwritten.
+
 ## External access
 
 - Do not access the network, external services, or user accounts without the user's explicit consent.
