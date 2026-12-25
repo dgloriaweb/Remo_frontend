@@ -44,7 +44,7 @@ phpmyadmin url: http://localhost/phpmyadmin/
 - [x] Should have applicatons, not just one.
 - [x] Add user_group to user
 - [ ] Add a basic `/users` page to mock assigning membership. Restrict access to users in group 1 or 2.
-- [ ] member interface to check status and maybe add follow-up message to items
+- [ ] member interface to check status and maybe add follow-up message to entries
 - [ ] Add Developers some sort of admin interface where they see the top rated tasks and mark them as kanba board (in progress, not started, waiting, done, released) but that shouldn't be the same as the ticket status, this is internal
 - [ ] Add remaining API endpoints for feedback interactions, such as voting and creating discussions.
 - [ ] Add server-side bot protection for feedback submissions and limit each member to 3 feature requests per day.
