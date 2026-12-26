@@ -15,6 +15,13 @@ export default defineConfig(({ mode }) => {
         '/api': {
           target: dev_proxy_target,
           changeOrigin: true,
+          configure: (proxy) => {
+            proxy.on('proxyReq', (proxy_request, request) => {
+              if (!proxy_request.getHeader('origin') && request.headers.host) {
+                proxy_request.setHeader('Origin', `http://${request.headers.host}`)
+              }
+            })
+          },
         },
       },
     },

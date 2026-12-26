@@ -38,7 +38,7 @@ function close() {
         :aria-expanded="show_details"
         @click="show_details = !show_details"
       >
-        {{ show_details ? 'Kevesebb…' : 'További részletek…' }}
+        {{ show_details ? 'Bezárás' : 'További részletek…' }}
       </button>
       <pre v-if="show_details" class="error-modal-details text-error">{{ details }}</pre>
     </section>

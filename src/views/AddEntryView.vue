@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { useAuthStore } from '../stores/auth.js'
+import { useApplicationStore } from '../stores/application.js'
 import { api_http } from '../lib/http.js'
 import ErrorModal from '../components/ErrorModal.vue'
 import { handleHttpError } from '../lib/errorHandler.js'
@@ -11,6 +12,7 @@ import { useCategories } from '../composables/useCategories.js'
 const default_status_id = 0
 const { categories, categories_error } = useCategories()
 const auth_store = useAuthStore()
+const application_store = useApplicationStore()
 const is_submitting = ref(false)
 const submit_error = ref('')
 const submit_error_kind = ref('generic')
@@ -106,7 +108,9 @@ async function on_submit() {
   submit_success.value = false
 
   try {
+    const application_id = await application_store.loadApplicationContext()
     await api_http.post('/entries', payload_preview.value, {
+      params: { application_id },
       headers: {
         Accept: 'application/json',
         Authorization: `Bearer ${auth_store.token}`,
