@@ -104,10 +104,15 @@ async function on_logout() {
         >
           <nav class="side-menu-nav">
             <RouterLink class="side-menu-link" to="/" @click="close_mobile_menu">Home</RouterLink>
-            <RouterLink v-if="!is_logged_in" class="side-menu-link" to="/login" @click="close_mobile_menu">Login</RouterLink>
-            <RouterLink v-if="!is_logged_in" class="side-menu-link" to="/register" @click="close_mobile_menu">Register</RouterLink>
-            <RouterLink class="side-menu-link" to="/users" @click="close_mobile_menu">User</RouterLink>
-            <button v-if="is_logged_in" class="side-menu-link side-menu-action" type="button" @click="on_logout">Logout</button>
+            <details>
+              <summary class="side-menu-link">User</summary>
+              <div class="side-menu-submenu">
+                <RouterLink class="side-menu-link" to="/users" @click="close_mobile_menu">Users</RouterLink>
+                <RouterLink v-if="!is_logged_in" class="side-menu-link" to="/login" @click="close_mobile_menu">Login</RouterLink>
+                <RouterLink v-if="!is_logged_in" class="side-menu-link" to="/register" @click="close_mobile_menu">Register</RouterLink>
+                <button v-if="is_logged_in" class="side-menu-link side-menu-action" type="button" @click="on_logout">Logout</button>
+              </div>
+            </details>
           </nav>
           <RouterLink class="side-menu-link contribute-link" to="/contribute" @click="close_mobile_menu">Contribute</RouterLink>
         </div>

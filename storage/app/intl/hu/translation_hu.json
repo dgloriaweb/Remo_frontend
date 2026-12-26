@@ -108,6 +108,10 @@
       "en": "Could not load discussions.",
       "hu": "Nem sikerült betölteni a hozzászólásokat."
     },
+    "users_management_placeholder": {
+      "en": "User management is not set up yet.",
+      "hu": "A felhasználók kezelése még nincs beállítva."
+    },
     "contribute_page_heading": {
       "en": "Contribute",
       "hu": "Közreműködés"

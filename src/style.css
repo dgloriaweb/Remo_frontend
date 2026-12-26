@@ -42,6 +42,9 @@
 body {
   margin: 0;
 }
+html {
+  scrollbar-gutter: stable;
+}
 
 /* ********************************************** */
 /* FORMS AND INPUTS — HOME, ADD ENTRY, AUTH, CONTRIBUTE */
@@ -317,9 +320,10 @@ body {
 /* PAGE LAYOUT — ALL VIEWS */
 /* ********************************************** */
 .page {
+  width: 100%;
   max-width: 900px;
-  margin: 16px auto 40px;
-  padding: 0 16px;
+  box-sizing: border-box;
+  margin: 0 auto;
 }
 
 /* ********************************************** */
@@ -616,6 +620,11 @@ p {
     flex-direction: column;
   }
 }
+.side-menu-submenu {
+  display: grid;
+  gap: 6px;
+  padding-left: 12px;
+}
 .side-menu-link,
 .topbar-link {
   color: inherit;
@@ -644,7 +653,17 @@ p {
 .app-content {
   flex: 1;
   min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-content: start;
+  gap: clamp(16px, 2vw, 24px);
+  padding: clamp(16px, 3vw, 32px);
+  box-sizing: border-box;
   text-align: center;
+}
+.app-content > * {
+  grid-column: 1 / -1;
+  min-width: 0;
 }
 .mobile-menu-backdrop {
   position: fixed;
