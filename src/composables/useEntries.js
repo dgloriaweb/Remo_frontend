@@ -1,14 +1,19 @@
 import { onMounted, ref } from 'vue'
 import { api_http } from '../lib/http.js'
+import { useApplicationStore } from '../stores/application.js'
 
 export function useEntries() {
   const entries = ref([])
   const entries_error = ref('')
   const entries_loading = ref(true)
+  const application_store = useApplicationStore()
 
   onMounted(async () => {
     try {
-      const response = await api_http.get('/entries')
+      const application_id = await application_store.loadApplicationContext()
+      const response = await api_http.get('/entries', {
+        params: { application_id },
+      })
       entries.value = Array.isArray(response.data) ? response.data : response.data.data
       if (!Array.isArray(entries.value)) {
         throw new Error('Unexpected entries response')
