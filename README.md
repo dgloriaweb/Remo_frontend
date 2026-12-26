@@ -43,6 +43,10 @@ phpmyadmin url: http://localhost/phpmyadmin/
 - [x] Remove `email` from the `member` table.
 - [x] Should have applicatons, not just one.
 - [x] Add user_group to user
+- [x] Add translation file saving endpoint on backend, set button on frontend to use it
+- [ ] assign members to app_id
+- [ ] create link table between users and applications, so that I can be a user/member for all applications (don't want a list of app_ids in the users table)
+- [ ] Add member_events table, log creating, modifying, status before, status after, etc
 - [ ] Add a basic `/users` page to mock assigning membership. Restrict access to users in group 1 or 2.
 - [ ] member interface to check status and maybe add follow-up message to entries
 - [ ] Add Developers some sort of admin interface where they see the top rated tasks and mark them as kanba board (in progress, not started, waiting, done, released) but that shouldn't be the same as the ticket status, this is internal
@@ -50,17 +54,14 @@ phpmyadmin url: http://localhost/phpmyadmin/
 - [ ] Add server-side bot protection for feedback submissions and limit each member to 3 feature requests per day.
 - [ ] Remove the status field from the new feedback form and request payload. Have the backend derive the group from the member's application membership and default new feedback to "Ellenőrzés alatt".
 - [ ] Add account email verification codes, password reset, and related account recovery flows; use MailHog for local email testing and choose a production email provider.
-- [ ] Add translation file saving endpoint on backend, set button on frontend to use it
-- [ ] add favicons to applications somehow (think)
 - [ ] assign entries to applications (think)
 - [ ] create application_events table
 - [ ] assign category entries to app_id
 - [ ] assign discussions to app_id
-- [ ] assign members to app_id
-- [ ] create link table between users and applications, so that I can be a user/member for all applications (don't want a list of app_ids in the users table)
 - [ ] assign statuses to apps
 - [ ] assign votes to apps
 - [ ] assign translations to apps (??)
+- [ ] add favicons to applications somehow (think)
 
 #### Upload translation file validations
 
@@ -76,10 +77,3 @@ Add hozza a ticketekhez:
 - a hibanal szinten nincs ui
 - az ugyfeladatoknal sem lehet beallitani a megujulo elofizetest
 
-#### Examples for translation
-
-Ötletek és javaslatok
-Felülvizsgálat alatt
-Új visszajelzés
-"name": "Fejleszt\u0151k", -- from database
-'message' => 'Csak tagok hozhatnak letre uj bejegyzest.', -- from backend response

@@ -7,6 +7,7 @@
 # Local environment files. Keep the example template in version control.
 .env
 .env.*
+.env.production
 !.env.example
 
 # Local tooling and operating system files
