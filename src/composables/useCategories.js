@@ -9,8 +9,10 @@ export function useCategories() {
 
   onMounted(async () => {
     try {
-      await application_store.loadApplicationContext()
-      const response = await api_http.get('/categories')
+      const application_id = await application_store.loadApplicationContext()
+      const response = await api_http.get('/categories', {
+        params: { application_id },
+      })
       categories.value = Array.isArray(response.data) ? response.data : response.data.data
       if (!Array.isArray(categories.value)) {
         throw new Error('Unexpected categories response')

@@ -104,6 +104,7 @@ async function on_logout() {
         >
           <nav class="side-menu-nav">
             <RouterLink class="side-menu-link" to="/" @click="close_mobile_menu">Home</RouterLink>
+            <RouterLink class="side-menu-link" to="/feature-requests" @click="close_mobile_menu">Feature requests</RouterLink>
             <details>
               <summary class="side-menu-link">User</summary>
               <div class="side-menu-submenu">
