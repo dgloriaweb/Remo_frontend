@@ -4,7 +4,6 @@ import { migrateSessionStorageKey } from '../lib/storage.js'
 
 const login_path = import.meta.env.VITE_AUTH_LOGIN_PATH ?? '/login'
 const register_path = import.meta.env.VITE_AUTH_REGISTER_PATH ?? '/register'
-const application_id = Number(import.meta.env.VITE_APPLICATION_ID)
 const session_token_key = 'application.auth.token'
 const session_user_key = 'application.auth.user'
 
@@ -63,17 +62,13 @@ export const useAuthStore = defineStore('auth', {
     },
 
     async register({ email, password, password_confirmation }) {
-      if (!Number.isSafeInteger(application_id) || application_id < 1) {
-        this.last_error = 'VITE_APPLICATION_ID must be set to a positive integer.'
-        return false
-      }
 
       this.is_loading = true
       this.last_error = null
       try {
         const response = await auth_http.post(
           register_path,
-          { email, password, password_confirmation, application_id },
+          { email, password, password_confirmation },
           { headers: { Accept: 'application/json' } },
         )
         const data = response.data

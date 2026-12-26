@@ -2,7 +2,7 @@
 
 App to collect and manage feedback, suggestions and bugs all in one place
 
-Registration sends `VITE_APPLICATION_ID` from `.env` to the backend as `application_id`.
+When running the frontend on localhost, the backend temporarily maps the local origin to the existing Zenélek Pulzus application. This mapping is hardcoded in the backend controller at `app/Http/Controllers/Api/ApplicationContextController.php` and should be changed there.
 
 phpmyadmin url: http://localhost/phpmyadmin/
 
@@ -44,6 +44,7 @@ phpmyadmin url: http://localhost/phpmyadmin/
 - [x] Should have applicatons, not just one.
 - [x] Add user_group to user
 - [x] Add translation file saving endpoint on backend, set button on frontend to use it
+- [x] Save application id as session state based on backend application data for this frontend url
 - [ ] assign members to app_id
 - [ ] create link table between users and applications, so that I can be a user/member for all applications (don't want a list of app_ids in the users table)
 - [ ] Add member_events table, log creating, modifying, status before, status after, etc
