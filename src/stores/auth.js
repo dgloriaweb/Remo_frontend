@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { auth_http } from '../lib/http.js'
+import { useApplicationStore } from './application.js'
 import { migrateSessionStorageKey } from '../lib/storage.js'
 
 const login_path = import.meta.env.VITE_AUTH_LOGIN_PATH ?? '/login'
@@ -66,9 +67,10 @@ export const useAuthStore = defineStore('auth', {
       this.is_loading = true
       this.last_error = null
       try {
+        const application_id = await useApplicationStore().loadApplicationContext()
         const response = await auth_http.post(
           register_path,
-          { email, password, password_confirmation },
+          { email, password, password_confirmation, application_id },
           { headers: { Accept: 'application/json' } },
         )
         const data = response.data

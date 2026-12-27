@@ -45,6 +45,14 @@ phpmyadmin url: http://localhost/phpmyadmin/
 - [x] Add user_group to user
 - [x] Add translation file saving endpoint on backend, set button on frontend to use it
 - [x] Save application id as session state based on backend application data for this frontend url
+- [x] Remove member.name
+- [ ] Account sharing for existing users
+- [ ] Tested thoroughly!!!
+- [ ] Check discussion and vote dependencies against the live database.
+- [ ] Ensure application-specific filtering and membership validation.
+- [ ] Review frontend integration, author names and vote counts.
+- [ ] New entry should be saved with the current application_id (now it's mixed up due to last changes in db)
+- [ ] Separate the test data by application, create test data on app id =1
 - [ ] assign members to app_id
 - [ ] create link table between users and applications, so that I can be a user/member for all applications (don't want a list of app_ids in the users table)
 - [ ] Add member_events table, log creating, modifying, status before, status after, etc
@@ -63,6 +71,15 @@ phpmyadmin url: http://localhost/phpmyadmin/
 - [ ] assign votes to apps
 - [ ] assign translations to apps (??)
 - [ ] add favicons to applications somehow (think)
+- [ ] Test migrations,fix
+- [ ] Fix the menu on responsive
+- [ ] Fix the application-context call to use the correct application_id even on localhost, make it simply editable for admins
+- [ ] Add username to register
+- [ ] Add change username option in user menu
+- [ ] if I want to register as users (laravel level) and the app finds my email, we need to handle that without the user noticing anything, eg. we send a soft email that the app knows you from ABC website, if you are happy to use the same login on DEF website, please click here, else use a different email address (click here to register with a different email) now this is irrelevant here, just need something like this
+- [ ] Maybe add a separate website where the user can revoke their memberships on all sites, I think it's a GDPR requirement anyway.
+- [ ] Might send regular emails every 6 months to delete one of these memberships?
+
 
 #### Upload translation file validations
 
