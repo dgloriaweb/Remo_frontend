@@ -17,7 +17,7 @@ export const router = createRouter({
     { path: '/login', name: 'login', component: LoginView },
     { path: '/register', name: 'register', component: RegisterView },
     { path: '/add_entry', name: 'add_entry', component: AddEntryView, meta: { requires_auth: true } },
-    { path: '/users', name: 'users', component: UsersView },
+    { path: '/manage_users', name: 'manage_users', component: UsersView },
     { path: '/contribute', name: 'contribute', component: ContributeView },
   ],
 })

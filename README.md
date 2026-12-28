@@ -79,10 +79,10 @@ phpmyadmin url: http://localhost/phpmyadmin/
 - [ ] Title should be the title of the application
 
 #### User management
+- [ ] Add admin privileges and setup access control
 - [ ] Monitor any user changes
 - [ ] Add username to register
 - [ ] Add change username option in user menu
-- [ ] Add admin privileges and setup access control
 - [ ] Show/hide menu items using access control
 - [ ] Account sharing for existing users - Test thoroughly!!!
 
