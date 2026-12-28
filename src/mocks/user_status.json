@@ -1,0 +1,7 @@
+[
+  {"user_id": 1, "status": "Active"},
+  {"user_id": 2, "status": "Active"},
+  {"user_id": 3, "status": "Active"},
+  {"user_id": 4, "status": "Disabled"},
+  {"user_id": 5, "status": "Active"}
+]

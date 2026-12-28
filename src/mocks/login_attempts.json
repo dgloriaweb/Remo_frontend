@@ -1,0 +1,4 @@
+[
+  {"id": 1, "email": "mark@example.com", "ip_address": "192.0.2.42", "failed_attempts": 3, "locked_at": null},
+  {"id": 2, "email": "eszter@example.com", "ip_address": "192.0.2.23", "failed_attempts": 5, "locked_at": "2026-12-24 08:40"}
+]

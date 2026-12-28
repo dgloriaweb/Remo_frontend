@@ -664,6 +664,9 @@ p {
   box-sizing: border-box;
   text-align: center;
 }
+.app-content:has(> .manage-users) {
+  padding-top: 4px;
+}
 .app-content > * {
   grid-column: 1 / -1;
   min-width: 0;

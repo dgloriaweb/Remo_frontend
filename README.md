@@ -51,6 +51,7 @@ phpmyadmin url: http://localhost/phpmyadmin/
 - [x] create link table between users and applications, so that I can be a user/member for all applications (don't want a list of app_ids in the users table)
 - [x] assign entries to applications (think)
 - [x] assign category entries to app_id
+- [ ]  Hide login link if user is logged in
 - [ ] Check discussion and vote dependencies against the live database. - check how this works
 - [ ] Ensure application-specific filtering and membership validation.
 - [ ] Review frontend integration, author names and vote counts.
@@ -85,6 +86,7 @@ phpmyadmin url: http://localhost/phpmyadmin/
 - [ ] Add change username option in user menu
 - [ ] Show/hide menu items using access control
 - [ ] Account sharing for existing users - Test thoroughly!!!
+- [ ] Require the same unlock assistance form and confirmation for every email to avoid revealing account existence. Include a 50-character minimum, `company_website` honeypot, rate limiting and activity checks.
 
 #### Upload translation file validations
 

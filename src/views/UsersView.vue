@@ -1,17 +1,26 @@
 <script setup>
 import { computed, ref } from 'vue'
 import events from '../mocks/event.json'
+import users from '../mocks/users.json'
+import statuses from '../mocks/user_status.json'
+import attempts from '../mocks/login_attempts.json'
 
-const users = [
-  { id: 1, name: 'Anna Kovács', email: 'anna@example.com', status: 'Active', group: 'Admin', apps: [1, 2] },
-  { id: 2, name: 'Márk Nagy', email: 'mark@example.com', status: 'Active', group: 'Member', apps: [2] },
-  { id: 3, name: 'Eszter Kiss', email: 'eszter@example.com', status: 'Locked', locked_on: '2026-12-24', group: 'Member', apps: [1] },
-  { id: 4, name: 'Dániel Szabó', email: 'daniel@example.com', status: 'Disabled', group: 'Member', apps: [2] },
-  { id: 5, name: 'Júlia Tóth', email: 'julia@example.com', status: 'Active', group: 'Member', apps: [1] },
-]
-
-const selected = ref(users.find(user => user.id === 1))
-const user_events = computed(() => events.filter(event => event.user_id === selected.value.id))
+const accountStatus = new Map(statuses.map(({ user_id, status }) => [user_id, status]))
+// Each email can have separate login restrictions for different IP addresses.
+const rows = users.flatMap(user => {
+  const matches = attempts.filter(attempt => attempt.email === user.email.toLowerCase())
+  return (matches.length ? matches : [null]).map(attempt => ({
+    user,
+    status: accountStatus.get(user.id) ?? 'Unknown',
+    attempt,
+  }))
+})
+const selected = ref(rows.find(row => row.attempt?.locked_at)?.user ?? users[0])
+const user_events = computed(() =>
+  events
+    .filter(event => event.user_id === selected.value.id)
+    .sort((a, b) => b.date.localeCompare(a.date)),
+)
 </script>
 
 <template>
@@ -24,28 +33,38 @@ const user_events = computed(() => events.filter(event => event.user_id === sele
             <tr>
               <th>Name</th>
               <th>Email</th>
-              <th>Status</th>
-              <th>Locked on</th>
+              <th>Account status</th>
+              <th>Failed attempts</th>
+              <th>Login restriction</th>
               <th>Actions</th>
               <th>User group</th>
               <th>Application IDs</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="user in users" :key="user.id" :class="{ selected: selected.id === user.id }">
+            <tr v-for="{ user, status, attempt } in rows" :key="user.id + '-' + (attempt?.id ?? 0)" :class="{ selected: selected.id === user.id }">
               <td>
                 <button class="name" type="button" :aria-pressed="selected.id === user.id"
                   aria-controls="user-events" @click="selected = user">{{ user.name }}</button>
               </td>
               <td>{{ user.email }}</td>
-              <td><span class="status" :data-status="user.status">{{ user.status }}</span></td>
-              <td>{{ user.locked_on ?? '—' }}</td>
+              <td><span class="status" :data-status="status">{{ status }}</span></td>
+              <td>{{ attempt?.failed_attempts ?? 0 }}</td>
+              <td>
+                <span v-if="attempt?.locked_at" class="status" data-status="Locked">
+                  Locked since {{ attempt.locked_at }}
+                </span>
+                <span v-else>—</span>
+              </td>
               <td>
                 <div class="actions">
-                  <button type="button" disabled title="Enable" aria-label="Enable">
+                  <button v-if="attempt?.locked_at" type="button" disabled title="Unlock after investigation" aria-label="Unlock after investigation">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0M12 14v3"/></svg>
+                  </button>
+                  <button v-if="status === 'Disabled'" type="button" disabled title="Enable" aria-label="Enable">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
                   </button>
-                  <button type="button" disabled title="Disable" aria-label="Disable">
+                  <button v-else type="button" disabled title="Disable" aria-label="Disable">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></svg>
                   </button>
                   <button type="button" disabled title="Edit" aria-label="Edit">
@@ -66,15 +85,17 @@ const user_events = computed(() => events.filter(event => event.user_id === sele
       <div :key="selected.id" class="table-scroll" tabindex="0" role="region" aria-labelledby="events-heading">
         <table aria-labelledby="events-heading">
           <thead>
-            <tr><th>Date</th><th>Event</th><th>Details</th></tr>
+            <tr><th>Event ID</th><th>Date</th><th>Event</th><th>Details</th><th>Origin</th></tr>
           </thead>
           <tbody>
-            <tr v-for="event in user_events" :key="event.date">
+            <tr v-for="event in user_events" :key="event.id">
+              <td>{{ event.id }}</td>
               <td>{{ event.date }}</td>
               <td><code>{{ event.event }}</code></td>
               <td class="details">{{ event.details }}</td>
+              <td>{{ event.origin ?? '—' }}</td>
             </tr>
-            <tr v-if="!user_events.length"><td colspan="3">No events recorded.</td></tr>
+            <tr v-if="!user_events.length"><td colspan="5">No events recorded.</td></tr>
           </tbody>
         </table>
       </div>
@@ -86,7 +107,7 @@ const user_events = computed(() => events.filter(event => event.user_id === sele
 .manage-users {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 24px;
+  gap: 14px;
   text-align: left;
 }
 section {
@@ -94,12 +115,8 @@ section {
   flex-direction: column;
   min-width: 0;
 }
-section:first-child {
-  height: 50dvh;
-  min-height: 210px;
-}
 h2 {
-  margin: 0 0 12px;
+  margin: 0 0 6px;
 }
 .table-scroll {
   overflow: auto;
@@ -107,7 +124,7 @@ h2 {
   border-radius: 12px;
 }
 section:first-child .table-scroll {
-  flex: 1;
+  max-height: max(175px, 45dvh);
 }
 table {
   width: 100%;
@@ -117,7 +134,7 @@ table {
   line-height: 1.5;
 }
 th, td {
-  padding: 10px 14px;
+  padding: 6px 14px;
 }
 th {
   position: sticky;
