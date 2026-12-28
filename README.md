@@ -107,3 +107,5 @@ Add hozza a ticketekhez:
 - a hibanal szinten nincs ui
 - az ugyfeladatoknal sem lehet beallitani a megujulo elofizetest
 
+Folyatats holnap a lock out assistance endpoint backend elkeszitesevel
+
