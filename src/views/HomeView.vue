@@ -6,7 +6,6 @@ import { useAuthStore } from "../stores/auth.js";
 import { useCategories } from "../composables/useCategories.js";
 import { useEntries } from "../composables/useEntries.js";
 import { useStatuses } from "../composables/useStatuses.js";
-import { useUserGroups } from "../composables/useUserGroups.js";
 import { interface_language, translate } from "../lib/translations.js";
 
 const sort_value = ref("top-votes");
@@ -14,7 +13,6 @@ const target_category = ref("all");
 const target_status = ref("all");
 const { categories, categories_error } = useCategories();
 const { statuses, statuses_error } = useStatuses();
-const { user_groups, user_groups_error } = useUserGroups();
 const { entries, entries_error, entries_loading } = useEntries();
 const discussions_by_entry_id = ref({});
 const discussions_errors = ref({});
@@ -54,12 +52,6 @@ const status_by_id = computed(() => {
   return map;
 });
 
-const user_group_by_id = computed(() => {
-  const map = new Map();
-  for (const item of user_groups.value) map.set(Number(item.user_group_id), item);
-  return map;
-});
-
 const category_by_id = computed(() => {
   const map = new Map();
   for (const item of categories.value) map.set(Number(item.category_id), item);
@@ -69,8 +61,6 @@ const category_by_id = computed(() => {
 const ideas = computed(() => {
   return entries.value.map((entry) => {
     const entry_id = Number(entry.entry_id);
-    const user_group_id = Number(entry.user_group_id);
-    const user_group = user_group_by_id.value.get(user_group_id);
     const category_id = Number(entry.category_id);
     const category = category_by_id.value.get(category_id);
     const status = status_by_id.value.get(Number(entry.status_id));
@@ -83,9 +73,7 @@ const ideas = computed(() => {
       type: entry.type,
       description: entry.description,
       member_id: Number(entry.member_id),
-      user_name: entry.member?.name ?? "—",
-      user_group_id,
-      user_group_label: user_group?.code ?? String(user_group_id),
+      user_name: entry.member?.user?.name?.trim() || "—",
       category_id,
       category_label: category?.name ?? String(category_id),
       votes: vote_count,
@@ -161,7 +149,6 @@ const sorted_ideas = computed(() => {
       </div>
       <p v-if="categories_error" class="text-error" role="alert">{{ categories_error }}</p>
       <p v-if="statuses_error" class="text-error" role="alert">{{ statuses_error }}</p>
-      <p v-if="user_groups_error" class="text-error" role="alert">{{ user_groups_error }}</p>
       <p v-if="entries_error" class="text-error" role="alert">{{ entries_error }}</p>
       <p v-else-if="entries_loading">{{ text('home_loading_feedback', 'Loading feedback…') }}</p>
 
@@ -209,7 +196,7 @@ const sorted_ideas = computed(() => {
         <button class="btn btn-secondary entry-detail-back" type="button" @click="close_entry">← {{ text('home_back_to_list', 'Back to list') }}</button>
         <h2>{{ selected_entry.title }}</h2>
         <p><strong>{{ text('home_type_label', 'Type:') }}</strong> {{ selected_entry.type }}</p>
-        <p><strong>{{ text('home_submitted_by', 'Submitted by:') }}</strong> {{ selected_entry.user_name }} ({{ selected_entry.user_group_label }})</p>
+        <p><strong>{{ text('home_submitted_by', 'Submitted by:') }}</strong> {{ selected_entry.user_name }}</p>
         <p><strong>{{ text('home_category_label', 'Category:') }}</strong> {{ selected_entry.category_label }}</p>
         <p><strong>{{ text('home_status_label', 'Status:') }}</strong> {{ selected_entry.status_label }}</p>
         <p><strong>{{ text('home_vote_count', 'Votes:') }}</strong> {{ selected_entry.votes }}</p>
@@ -244,7 +231,7 @@ const sorted_ideas = computed(() => {
         >
           <h3><button class="entry-title-button" type="button" @click="open_entry(idea)">{{ idea.title }}</button></h3>
           <p>
-            <p><strong>{{ text('home_submitted_by', 'Submitted by:') }} {{ idea.user_name }} </strong><span><small>({{ idea.user_group_label }})</small></span></p>
+            <p><strong>{{ text('home_submitted_by', 'Submitted by:') }} {{ idea.user_name }}</strong></p>
           </p>
           <p><strong>{{ text('home_category_label', 'Category:') }}</strong> {{ idea.category_label }}</p>
           <p><strong>{{ text('home_vote_count', 'Votes:') }}</strong> {{ idea.votes }}</p>
