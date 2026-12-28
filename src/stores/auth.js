@@ -27,9 +27,33 @@ export const useAuthStore = defineStore('auth', {
     token: sessionStorage.getItem(session_token_key),
     is_loading: false,
     last_error: null,
+    login_locked: false,
+    can_manage_users: false,
   }),
   actions: {
+    async checkAdminAccess() {
+      const token = this.token
+      if (!token || !this.user) {
+        this.can_manage_users = false
+        return false
+      }
+      let allowed = false
+      try {
+        // Use the same Laravel gate as the grid without downloading the user list.
+        const response = await auth_http.head('/admin/users', {
+          headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
+        })
+        allowed = response.status === 200 && response.headers['content-type']?.includes('application/json') === true
+      } catch {
+        // Keep admin navigation hidden if permission cannot be confirmed.
+      }
+      if (token !== this.token) return false
+      this.can_manage_users = allowed
+      return allowed
+    },
+
     async login(email, password) {
+      this.login_locked = false
       this.is_loading = true
       this.last_error = null
       try {
@@ -50,6 +74,11 @@ export const useAuthStore = defineStore('auth', {
         }
         return true
       } catch (error) {
+        this.login_locked = error.response?.status === 429 && error.response.data?.code === 'login_locked'
+        if (error.response?.status === 422) {
+          this.last_error = 'The provided credentials are incorrect.'
+          return false
+        }
         const message =
           error?.response?.data?.message ??
           error?.response?.data?.error ??

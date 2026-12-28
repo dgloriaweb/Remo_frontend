@@ -90,7 +90,7 @@ phpmyadmin url: http://localhost/phpmyadmin/
 - [ ] Test: create new user
 - [ ] Write the code to edit username
 - [ ] Edit on live UPDATE `users` SET `name` = 'Márk Nagy' WHERE `users`.`id` = 3;
-
+- [ ] Reset password lock to 5 after testing with 2
 
 
 #### Upload translation file validations

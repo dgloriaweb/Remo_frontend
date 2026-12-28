@@ -12,6 +12,11 @@ const is_mobile_view = ref(mobile_query.matches)
 const menu_hidden = ref(mobile_query.matches)
 const is_logged_in = computed(() => Boolean(auth_store.user && auth_store.token))
 
+watch(() => auth_store.token, () => {
+  auth_store.can_manage_users = false
+  if (is_logged_in.value) auth_store.checkAdminAccess()
+}, { immediate: true, flush: 'sync' })
+
 function on_viewport_change(event) {
   is_mobile_view.value = event.matches
   menu_hidden.value = event.matches
@@ -114,7 +119,7 @@ async function on_logout() {
                 <button v-if="is_logged_in" class="side-menu-link side-menu-action" type="button" @click="on_logout">Logout</button>
               </div>
             </details>
-            <details>
+            <details v-if="is_logged_in && auth_store.can_manage_users">
               <summary class="side-menu-link">Admin</summary>
               <div class="side-menu-submenu">
                 <RouterLink class="side-menu-link" to="/manage_users" @click="close_mobile_menu">Manage users</RouterLink>

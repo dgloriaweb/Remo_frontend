@@ -19,18 +19,21 @@ export const router = createRouter({
     { path: '/edit_username', name: 'edit_username', component: EditUsernameView, meta: { requires_auth: true } },
     { path: '/register', name: 'register', component: RegisterView },
     { path: '/add_entry', name: 'add_entry', component: AddEntryView, meta: { requires_auth: true } },
-    { path: '/manage_users', name: 'manage_users', component: UsersView },
+    { path: '/manage_users', name: 'manage_users', component: UsersView, meta: { requires_auth: true, requires_admin: true } },
     { path: '/contribute', name: 'contribute', component: ContributeView },
   ],
 })
 
-router.beforeEach((to) => {
+router.beforeEach(async (to) => {
   const auth_store = useAuthStore()
   if (to.name === 'login' && auth_store.user && auth_store.token) {
     return { name: 'home' }
   }
   if (to.meta.requires_auth && !(auth_store.user && auth_store.token)) {
     return { name: 'login', query: { redirect: to.fullPath } }
+  }
+  if (to.meta.requires_admin && !(await auth_store.checkAdminAccess())) {
+    return { name: 'home' }
   }
 })
 

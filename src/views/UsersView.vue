@@ -1,32 +1,105 @@
 <script setup>
-import { computed, ref } from 'vue'
-import events from '../mocks/event.json'
-import users from '../mocks/users.json'
-import statuses from '../mocks/user_status.json'
-import attempts from '../mocks/login_attempts.json'
+import { onScopeDispose, reactive, ref, watch } from 'vue'
+import { api_http } from '../lib/http.js'
+import { useAuthStore } from '../stores/auth.js'
 
-const accountStatus = new Map(statuses.map(({ user_id, status }) => [user_id, status]))
-// Each email can have separate login restrictions for different IP addresses.
-const rows = users.flatMap(user => {
-  const matches = attempts.filter(attempt => attempt.email === user.email.toLowerCase())
-  return (matches.length ? matches : [null]).map(attempt => ({
-    user,
-    status: accountStatus.get(user.id) ?? 'Unknown',
-    attempt,
-  }))
+const auth = useAuthStore()
+const selected = ref(null)
+const promoting = ref(null)
+const notice = ref('')
+const promotionError = ref('')
+
+async function addAdmin(user) {
+  if (promoting.value || !auth.can_manage_users || user.is_admin || user.id === auth.user?.id) return
+  if (!window.confirm(`Add ${user.name || user.email} (${user.email}) to admins? They will be able to manage users and review login activity.`)) return
+
+  promoting.value = user.id
+  notice.value = ''
+  promotionError.value = ''
+  try {
+    const { data } = await api_http.post(`/admin/users/${user.id}/promote`, {}, {
+      headers: { Authorization: `Bearer ${auth.token}`, Accept: 'application/json' },
+    })
+    if (data?.success !== true) throw new Error('Promotion not confirmed')
+    user.is_admin = true
+    notice.value = `${user.email} is now an admin.`
+    if (selected.value?.id === user.id) loadEvents()
+  } catch (error) {
+    promotionError.value = error.response?.status === 403
+      ? 'You do not have permission to add admins.'
+      : 'Could not confirm admin access. Refresh the list before trying again.'
+  } finally {
+    promoting.value = null
+  }
+}
+
+function useAdminList() {
+  const state = reactive({ rows: [], page: 1, last: 1, loading: false, error: '' })
+  let request
+  onScopeDispose(() => request?.abort())
+
+  async function load(path, page = 1) {
+    request?.abort()
+    request = new AbortController()
+    const { signal } = request
+    Object.assign(state, { rows: [], page, last: 1, loading: true, error: '' })
+    try {
+      const { data } = await api_http.get(path, {
+        params: { page },
+        headers: { Authorization: `Bearer ${auth.token}`, Accept: 'application/json' },
+        signal,
+      })
+      if (signal.aborted) return
+      if (!Array.isArray(data.data)) throw new Error('Invalid list response')
+      // Laravel resource collections nest pagination under meta, ordinary paginators do not.
+      const pagination = data.meta ?? data
+      state.page = pagination.current_page
+      state.last = pagination.last_page
+      state.rows = data.data
+    } catch (error) {
+      if (signal.aborted) return
+      if ([401, 403].includes(error.response?.status)) auth.can_manage_users = false
+      state.error = error.response?.status === 403
+        ? 'You do not have permission to view this information.'
+        : 'Could not load the data. Please try again.'
+    } finally {
+      if (!signal.aborted) state.loading = false
+    }
+  }
+  return { state, load }
+}
+
+const users = useAdminList()
+const events = useAdminList()
+
+async function loadUsers(page = 1) {
+  const previous = selected.value?.id
+  selected.value = null
+  await users.load('/admin/users', page)
+  const rows = users.state.rows
+  selected.value = (rows.find(row => row.user.id === previous)
+    ?? rows.find(row => row.attempt?.locked_at) ?? rows[0])?.user ?? null
+}
+
+function loadEvents(page = 1) {
+  return events.load(`/admin/users/${selected.value.id}/events`, page)
+}
+
+watch(selected, user => {
+  if (user) loadEvents()
 })
-const selected = ref(rows.find(row => row.attempt?.locked_at)?.user ?? users[0])
-const user_events = computed(() =>
-  events
-    .filter(event => event.user_id === selected.value.id)
-    .sort((a, b) => b.date.localeCompare(a.date)),
-)
+loadUsers()
 </script>
 
 <template>
   <main class="manage-users">
     <section>
-      <h2 id="users-heading">Manage users</h2>
+      <div class="heading">
+        <h2 id="users-heading">Manage users</h2>
+        <button class="name" :disabled="users.state.loading" @click="loadUsers(users.state.page)">Refresh</button>
+      </div>
+      <p v-if="notice" role="status">{{ notice }}</p>
+      <p v-if="promotionError" class="field-error" role="alert">{{ promotionError }}</p>
       <div class="table-scroll" tabindex="0" role="region" aria-labelledby="users-heading">
         <table aria-labelledby="users-heading">
           <thead>
@@ -37,15 +110,16 @@ const user_events = computed(() =>
               <th>Failed attempts</th>
               <th>Login restriction</th>
               <th>Actions</th>
+              <th>Add to admins</th>
               <th>User group</th>
               <th>Application IDs</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="{ user, status, attempt } in rows" :key="user.id + '-' + (attempt?.id ?? 0)" :class="{ selected: selected.id === user.id }">
+            <tr v-for="{ user, status, attempt } in users.state.rows" :key="user.id" :class="{ selected: selected?.id === user.id }">
               <td>
-                <button class="name" type="button" :aria-pressed="selected.id === user.id"
-                  aria-controls="user-events" @click="selected = user">{{ user.name }}</button>
+                <button class="name" type="button" :aria-pressed="selected?.id === user.id"
+                  aria-controls="user-events" @click="selected = user">{{ user.name || user.email }}</button>
               </td>
               <td>{{ user.email }}</td>
               <td><span class="status" :data-status="status">{{ status }}</span></td>
@@ -72,33 +146,73 @@ const user_events = computed(() =>
                   </button>
                 </div>
               </td>
+              <td class="admin-action">
+                <span v-if="user.is_admin || user.id === auth.user?.id">Admin</span>
+                <button v-else type="button" class="cap" title="Add to admins"
+                  :aria-label="`Add ${user.email} to admins`"
+                  :disabled="!auth.can_manage_users || promoting !== null || status !== 'Active' || !!attempt?.locked_at"
+                  @click="addAdmin(user)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M2 9l10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v7"/>
+                  </svg>
+                </button>
+              </td>
               <td>{{ user.group }}</td>
               <td>{{ user.apps.join(', ') }}</td>
+            </tr>
+            <tr v-if="!users.state.rows.length">
+              <td colspan="9" role="status">
+                <span v-if="users.state.loading">Loading users…</span>
+                <template v-else-if="users.state.error">
+                  {{ users.state.error }}
+                  <button class="name" @click="loadUsers(users.state.page)">Retry</button>
+                </template>
+                <span v-else>No users found.</span>
+              </td>
             </tr>
           </tbody>
         </table>
       </div>
+      <nav v-if="users.state.last > 1" aria-label="Users pages">
+        <button class="name" :disabled="users.state.page <= 1" @click="loadUsers(users.state.page - 1)">Previous</button>
+        Page {{ users.state.page }} of {{ users.state.last }}
+        <button class="name" :disabled="users.state.page >= users.state.last" @click="loadUsers(users.state.page + 1)">Next</button>
+      </nav>
     </section>
 
-    <section id="user-events">
-      <h2 id="events-heading" aria-live="polite">User events · {{ selected.name }} (#{{ selected.id }})</h2>
+    <section v-if="selected" id="user-events">
+      <h2 id="events-heading" aria-live="polite">User events · {{ selected.name || selected.email }} (#{{ selected.id }})</h2>
       <div :key="selected.id" class="table-scroll" tabindex="0" role="region" aria-labelledby="events-heading">
         <table aria-labelledby="events-heading">
           <thead>
             <tr><th>Event ID</th><th>Date</th><th>Event</th><th>Details</th><th>Origin</th></tr>
           </thead>
           <tbody>
-            <tr v-for="event in user_events" :key="event.id">
+            <tr v-for="event in events.state.rows" :key="event.id">
               <td>{{ event.id }}</td>
               <td>{{ event.date }}</td>
               <td><code>{{ event.event }}</code></td>
-              <td class="details">{{ event.details }}</td>
+              <td class="details">{{ event.details ?? '—' }}</td>
               <td>{{ event.origin ?? '—' }}</td>
             </tr>
-            <tr v-if="!user_events.length"><td colspan="5">No events recorded.</td></tr>
+            <tr v-if="!events.state.rows.length">
+              <td colspan="5" role="status">
+                <span v-if="events.state.loading">Loading events…</span>
+                <template v-else-if="events.state.error">
+                  {{ events.state.error }}
+                  <button class="name" @click="loadEvents(events.state.page)">Retry</button>
+                </template>
+                <span v-else>No events found.</span>
+              </td>
+            </tr>
           </tbody>
         </table>
       </div>
+      <nav v-if="events.state.last > 1" aria-label="Events pages">
+        <button class="name" :disabled="events.state.page <= 1" @click="loadEvents(events.state.page - 1)">Previous</button>
+        Page {{ events.state.page }} of {{ events.state.last }}
+        <button class="name" :disabled="events.state.page >= events.state.last" @click="loadEvents(events.state.page + 1)">Next</button>
+      </nav>
     </section>
   </main>
 </template>
@@ -114,6 +228,19 @@ section {
   display: flex;
   flex-direction: column;
   min-width: 0;
+}
+.heading, nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+nav {
+  justify-content: center;
+  margin-top: 6px;
+}
+.name:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 h2 {
   margin: 0 0 6px;
@@ -193,6 +320,25 @@ button {
 .actions button {
   display: flex;
   opacity: 0.65;
+  cursor: not-allowed;
+}
+.admin-action {
+  text-align: center;
+}
+.cap {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--accent);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.cap:hover:enabled {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.cap:disabled {
+  opacity: 0.5;
   cursor: not-allowed;
 }
 svg {
