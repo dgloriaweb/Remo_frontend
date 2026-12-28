@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { useAuthStore } from '../stores/auth.js'
 
 const auth_store = useAuthStore()
+const username = ref('')
 const email = ref('')
 const password = ref('')
 const password_confirmation = ref('')
@@ -21,6 +22,7 @@ async function on_submit() {
   }
 
   registered.value = await auth_store.register({
+    name: username.value,
     email: email.value.toLowerCase(),
     password: password.value,
     password_confirmation: password_confirmation.value,
@@ -46,6 +48,11 @@ async function on_submit() {
     >
       <p v-if="registered" class="text-success" role="status">Account created. <RouterLink to="/">Go to home</RouterLink></p>
       <template v-else>
+        <label class="form-field">
+          <span>Username (optional)</span>
+          <input class="form-control form-control-full" v-model.trim="username" type="text" name="name" autocomplete="username" maxlength="255" />
+        </label>
+
         <label class="form-field">
           <span>Email</span>
           <input class="form-control form-control-full" v-model.trim="email" type="email" autocomplete="email" maxlength="255" required />

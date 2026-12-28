@@ -110,6 +110,7 @@ async function on_logout() {
               <div class="side-menu-submenu">
                 <RouterLink v-if="!is_logged_in" class="side-menu-link" to="/login" @click="close_mobile_menu">Login</RouterLink>
                 <RouterLink v-if="!is_logged_in" class="side-menu-link" to="/register" @click="close_mobile_menu">Register</RouterLink>
+                <RouterLink v-if="is_logged_in" class="side-menu-link" to="/edit_username" @click="close_mobile_menu">Edit username</RouterLink>
                 <button v-if="is_logged_in" class="side-menu-link side-menu-action" type="button" @click="on_logout">Logout</button>
               </div>
             </details>

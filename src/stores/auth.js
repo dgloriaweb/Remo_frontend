@@ -62,7 +62,7 @@ export const useAuthStore = defineStore('auth', {
       }
     },
 
-    async register({ email, password, password_confirmation }) {
+    async register({ name, email, password, password_confirmation }) {
 
       this.is_loading = true
       this.last_error = null
@@ -70,7 +70,7 @@ export const useAuthStore = defineStore('auth', {
         const application_id = await useApplicationStore().loadApplicationContext()
         const response = await auth_http.post(
           register_path,
-          { email, password, password_confirmation, application_id },
+          { name, email, password, password_confirmation, application_id },
           { headers: { Accept: 'application/json' } },
         )
         const data = response.data
@@ -80,7 +80,7 @@ export const useAuthStore = defineStore('auth', {
           return false
         }
 
-        this.user = data?.user ?? { email }
+        this.user = data?.user ?? { name, email }
         this.token = data?.token ?? null
         if (this.token) {
           sessionStorage.setItem(session_token_key, this.token)
@@ -98,6 +98,31 @@ export const useAuthStore = defineStore('auth', {
       } finally {
         this.is_loading = false
       }
+    },
+
+    async loadUsername() {
+      return this.requestUsername('get')
+    },
+
+    async updateUsername(name) {
+      return this.requestUsername('patch', { id: this.user.id, name })
+    },
+
+    async requestUsername(method, payload) {
+      const token = this.token
+      const { data } = await auth_http.request({
+        method,
+        url: '/user/name',
+        headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
+        data: payload,
+      })
+      if (!token || token !== this.token || !data?.id || typeof data.name !== 'string' ||
+          (this.user?.id != null && data.id !== this.user.id)) {
+        throw new Error('Unexpected username response')
+      }
+      this.user = { ...this.user, id: data.id, name: data.name }
+      sessionStorage.setItem(session_user_key, JSON.stringify(this.user))
+      return data.name
     },
 
     async logout() {

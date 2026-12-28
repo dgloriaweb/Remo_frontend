@@ -87,6 +87,11 @@ phpmyadmin url: http://localhost/phpmyadmin/
 - [ ] Show/hide menu items using access control
 - [ ] Account sharing for existing users - Test thoroughly!!!
 - [ ] Require the same unlock assistance form and confirmation for every email to avoid revealing account existence. Include a 50-character minimum, `company_website` honeypot, rate limiting and activity checks.
+- [ ] Test: create new user
+- [ ] Write the code to edit username
+- [ ] Edit on live UPDATE `users` SET `name` = 'Márk Nagy' WHERE `users`.`id` = 3;
+
+
 
 #### Upload translation file validations
 
