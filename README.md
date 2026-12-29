@@ -58,6 +58,7 @@ The password reset form uses Laravel's same-origin web routes. Vite proxies them
 - [x] assign entries to applications (think)
 - [x] assign category entries to app_id
 - [x] Centralise the chosen pastel palette, button hover colours and flash message colours in CSS variables.
+- [ ] Admin → Manage users — Implement the Disable action and connect it to an admin-only API endpoint. Keep account status independent of login lockouts.
 - [ ] Admin->User events log list all app user events, registration, login, etc.
 - [ ]  Hide login link if user is logged in
 - [ ] Check discussion and vote dependencies against the live database. - check how this works

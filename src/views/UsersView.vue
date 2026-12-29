@@ -1,5 +1,7 @@
 <script setup>
 import { computed, onScopeDispose, reactive, ref, watch } from 'vue'
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import { faUserCheck, faUserSlash, faLock, faLockOpen } from '@fortawesome/free-solid-svg-icons'
 import ConfirmModal from '../components/ConfirmModal.vue'
 import { showFlash } from '../lib/flash.js'
 import { api_http, pathWithId } from '../lib/http.js'
@@ -232,7 +234,7 @@ watch(allowed, permitted => {
             </tr>
           </thead>
           <tbody>
-            <tr v-for="{ user, status, attempt, json } in users.state.rows" :key="user.id" :class="{ selected: selected?.id === user.id }">
+            <tr v-for="{ user, account_status, attempt, json } in users.state.rows" :key="user.id" :class="{ selected: selected?.id === user.id }">
               <td>
                 <template v-if="help">{{ user.name || user.email }}</template>
                 <button v-else class="name" type="button" :aria-pressed="selected?.id === user.id"
@@ -245,17 +247,19 @@ watch(allowed, permitted => {
               </td>
               <template v-else>
                 <td>{{ user.email }}</td>
-                <td><span class="status" :data-status="status">{{ status }}</span></td>
+                <td><span class="status" :data-status="account_status">{{ account_status }}</span></td>
                 <td>{{ attempt?.failed_attempts ?? 0 }}</td>
               </template>
               <td>
                 <template v-if="attempt?.locked_at">
-                  <span v-if="!help" class="status" data-status="Locked">
+                  <span v-if="!help">
+                    <FontAwesomeIcon :icon="faLock" size="sm" aria-hidden="true" />
                     {{ text('users_locked_since', 'Locked since') }} {{ attempt.locked_at }}
                   </span>
                   <div v-if="attempt.id">
                     <button type="button" class="btn btn-secondary" :disabled="unlocking !== null"
                       @click="unlock(user, attempt)">
+                      <FontAwesomeIcon :icon="faLockOpen" size="sm" aria-hidden="true" />
                       {{ unlocking === attempt.id ? text('users_unlocking', 'Unlocking…') : text('users_unlock', 'Unlock') }}
                     </button>
                   </div>
@@ -265,14 +269,13 @@ watch(allowed, permitted => {
               <template v-if="!help">
                 <td>
                   <div class="actions">
-                    <button v-if="status === 'Disabled'" type="button" disabled title="Enable" aria-label="Enable">
-                      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
+                    <button type="button" disabled :class="{ prominent: account_status === 'Enabled' }">
+                      <FontAwesomeIcon :icon="faUserSlash" aria-hidden="true" />
+                      {{ text('users_disable', 'Disable') }}
                     </button>
-                    <button v-else type="button" disabled title="Disable" aria-label="Disable">
-                      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></svg>
-                    </button>
-                    <button type="button" disabled title="Edit" aria-label="Edit">
-                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4"/></svg>
+                    <button type="button" disabled :class="{ prominent: account_status === 'Disabled' }">
+                      <FontAwesomeIcon :icon="faUserCheck" aria-hidden="true" />
+                      {{ text('users_enable', 'Enable') }}
                     </button>
                   </div>
                 </td>
@@ -280,7 +283,7 @@ watch(allowed, permitted => {
                   <span v-if="user.is_admin || user.id === auth.user?.id">Admin</span>
                   <button v-else type="button" class="cap" title="Add to admins"
                     :aria-label="`Add ${user.email} to admins`"
-                    :disabled="promoting !== null || status !== 'Active' || !!attempt?.locked_at"
+                    :disabled="promoting !== null || account_status !== 'Enabled' || !!attempt?.locked_at"
                     @click="addAdmin(user)">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                       <path d="M2 9l10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v7"/>
@@ -481,8 +484,14 @@ button:where(:not(.btn)) {
   border-radius: 50%;
   background: currentColor;
 }
-.status[data-status="Active"]::before {
+.status[data-status="Enabled"]::before {
   background: var(--status-success);
+}
+.status[data-status="Disabled"] {
+  font-weight: bold;
+}
+.status[data-status="Disabled"]::before {
+  background: var(--status-error);
 }
 .status[data-status="Locked"]::before {
   background: var(--status-warning);
@@ -492,9 +501,17 @@ button:where(:not(.btn)) {
   gap: 10px;
 }
 .actions button {
-  display: flex;
-  opacity: 0.65;
+  display: grid;
+  justify-items: center;
+  line-height: 1.25;
+  font-size: 0.875em;
   cursor: not-allowed;
+}
+.btn .svg-inline--fa { margin-inline-end: 0.5em; }
+.actions button:not(.prominent) svg { opacity: 0.55; }
+.actions .prominent {
+  color: var(--text-h);
+  font-weight: bold;
 }
 .admin-action {
   text-align: center;
@@ -515,7 +532,7 @@ button:where(:not(.btn)) {
   opacity: 0.5;
   cursor: not-allowed;
 }
-svg {
+.cap svg {
   width: 19px;
   height: 19px;
   fill: none;

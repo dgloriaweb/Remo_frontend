@@ -127,6 +127,8 @@
       "en": "Locked since",
       "hu": "Zárolás kezdete:"
     },
+    "users_enable": { "en": "Enable", "hu": "Engedélyezés" },
+    "users_disable": { "en": "Disable", "hu": "Letiltás" },
     "users_unlock": {
       "en": "Unlock",
       "hu": "Feloldás"
