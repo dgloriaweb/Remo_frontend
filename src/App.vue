@@ -3,6 +3,8 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from './stores/auth.js'
 import { api_error_state } from './lib/errorHandler.js'
+import { interface_language, translate } from './lib/translations.js'
+import FlashMessage from './components/FlashMessage.vue'
 import LanguageSelector from './components/LanguageSelector.vue'
 
 const auth_store = useAuthStore()
@@ -36,7 +38,6 @@ watch(() => api_error_state.redirect_to_login, async (redirect) => {
     sessionStorage.removeItem('application.auth.token')
     sessionStorage.removeItem('application.auth.user')
     api_error_state.redirect_to_login = false
-    api_error_state.flash_message = ''
     await router.replace({ name: 'login' })
   }
 })
@@ -50,9 +51,7 @@ async function on_logout() {
 
 <template>
   <div class="app-shell">
-    <div v-if="api_error_state.flash_message" class="auth-flash" role="status" aria-live="polite">
-      {{ api_error_state.flash_message }}
-    </div>
+    <FlashMessage />
     <header class="app-brand">
       <h1>
         <RouterLink class="brand-link" to="/">
@@ -123,6 +122,9 @@ async function on_logout() {
               <summary class="side-menu-link">Admin</summary>
               <div class="side-menu-submenu">
                 <RouterLink class="side-menu-link" to="/manage_users" @click="close_mobile_menu">Manage users</RouterLink>
+                <RouterLink class="side-menu-link" to="/admin/help" @click="close_mobile_menu">
+                  {{ translate('admin_help', 'HELP', interface_language) }}
+                </RouterLink>
               </div>
             </details>
           </nav>
@@ -132,7 +134,7 @@ async function on_logout() {
       </aside>
 
       <div class="app-content">
-        <RouterView />
+        <RouterView :key="$route.name" />
       </div>
     </div>
   </div>

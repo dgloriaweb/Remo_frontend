@@ -12,16 +12,22 @@ const email = ref('')
 const password = ref('')
 const login_error = ref(null)
 const locked = computed(() => Boolean(login_error.value && auth_store.login_locked))
+const requested = ref(false)
+const sign_in_disabled = computed(() => auth_store.is_loading || locked.value || requested.value)
 
-function clear_feedback() {
+function clear_feedback(event) {
+  if (locked.value && event.target.name === 'password') return
   login_error.value = null
 }
 
-const can_submit = computed(() => email.value.trim().length > 0 && password.value.length > 0)
-
-async function on_submit() {
-  if (!can_submit.value || auth_store.is_loading) return
-  clear_feedback()
+async function on_submit(event) {
+  if (sign_in_disabled.value) return
+  // Password managers can fill inputs without triggering v-model updates.
+  const fields = new FormData(event.currentTarget)
+  email.value = fields.get('email')
+  password.value = fields.get('password')
+  if (!email.value.trim() || !password.value) return
+  login_error.value = null
   const submitted_email = email.value
   const submitted_password = password.value
   if (!(await auth_store.login(submitted_email, submitted_password))) {
@@ -43,8 +49,9 @@ async function on_submit() {
         <label class="form-field">
           <span>Email</span>
           <p v-if="login_error && !locked" id="login-error" class="field-error" role="alert">{{ login_error }}</p>
-          <input class="form-control form-control-full" v-model="email" type="email" autocomplete="email" :aria-describedby="login_error ? 'login-error' : undefined" />
+          <input class="form-control form-control-full" v-model="email" type="email" name="email" required autocomplete="email" :aria-describedby="login_error ? 'login-error' : undefined" />
         </label>
+        <strong v-if="locked" id="login-error" class="text-error" role="alert">Your account has been locked.</strong>
 
         <label class="form-field">
           <span>Password</span>
@@ -52,32 +59,21 @@ async function on_submit() {
             class="form-control form-control-full"
             v-model="password"
             type="password"
+            name="password"
+            required
             autocomplete="current-password"
             :aria-describedby="login_error ? 'login-error' : undefined"
           />
         </label>
 
-        <button class="btn btn-primary" type="submit" :disabled="!can_submit || auth_store.is_loading">
+        <button class="btn btn-primary" type="submit" :disabled="sign_in_disabled">
           {{ auth_store.is_loading ? 'Signing in…' : 'Sign in' }}
         </button>
       </form>
 
-      <LoginAssistance :email="email" :locked="locked" />
+      <LoginAssistance v-model:requested="requested" :email="email" :locked="locked" />
       <p v-if="!login_error && auth_store.user && auth_store.token" class="text-success">Signed in.</p>
       <p><RouterLink to="/register">Create an account</RouterLink></p>
     </div>
   </main>
 </template>
-
-<style scoped>
-.login-card {
-  width: 100%;
-  max-width: 520px;
-  box-sizing: border-box;
-  margin-inline: auto;
-}
-form {
-  display: grid;
-  gap: 12px;
-}
-</style>

@@ -1,5 +1,73 @@
 {
   "frontend": {
+    "session_expired": {
+      "en": "Session expired. Redirecting to sign in…",
+      "hu": "A munkamenet lejárt. Átirányítás a bejelentkezéshez…"
+    },
+    "users_name": {
+      "en": "Name",
+      "hu": "Név"
+    },
+    "users_details": {
+      "en": "Details",
+      "hu": "Részletek"
+    },
+    "admin_help": {
+      "en": "HELP",
+      "hu": "SEGÍTSÉG"
+    },
+    "admin_help_empty": {
+      "en": "No pending help requests on this page.",
+      "hu": "Ezen az oldalon nincs függőben lévő segítségkérés."
+    },
+    "users_view_json": {
+      "en": "View JSON",
+      "hu": "JSON megtekintése"
+    },
+    "users_close": {
+      "en": "Close",
+      "hu": "Bezárás"
+    },
+    "users_login_restriction": {
+      "en": "Login restriction",
+      "hu": "Bejelentkezési korlátozás"
+    },
+    "users_locked_since": {
+      "en": "Locked since",
+      "hu": "Zárolás kezdete:"
+    },
+    "users_unlock": {
+      "en": "Unlock",
+      "hu": "Feloldás"
+    },
+    "users_unlocking": {
+      "en": "Unlocking…",
+      "hu": "Feloldás…"
+    },
+    "users_unlock_confirm": {
+      "en": "Are you sure you want to unlock {name}?",
+      "hu": "Biztosan feloldja {name} bejelentkezési zárolását?"
+    },
+    "users_unlock_success": {
+      "en": "User successfully unlocked.",
+      "hu": "A felhasználó zárolása sikeresen feloldva."
+    },
+    "users_auth_required": {
+      "en": "Authentication required.",
+      "hu": "Bejelentkezés szükséges."
+    },
+    "users_permission_denied": {
+      "en": "Insufficient permissions.",
+      "hu": "Nincs megfelelő jogosultsága."
+    },
+    "users_lockout_missing": {
+      "en": "Lockout no longer exists.",
+      "hu": "A zárolás már nem létezik."
+    },
+    "users_unlock_error": {
+      "en": "Could not unlock the user. Please try again.",
+      "hu": "Nem sikerült feloldani a zárolást. Kérjük, próbálja újra."
+    },
     "entries_page_heading": {
       "en": "Ideas and suggestions",
       "hu": "Ötletek és javaslatok"

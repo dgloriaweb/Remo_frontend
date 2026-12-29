@@ -1,7 +1,8 @@
 import { reactive } from 'vue'
+import { showFlash } from './flash.js'
+import { interface_language, translate } from './translations.js'
 
 export const api_error_state = reactive({
-  flash_message: '',
   redirect_to_login: false,
 })
 
@@ -15,7 +16,7 @@ export function handleHttpError(error) {
     : error.response?.data?.message ?? error.message ?? 'A művelet nem sikerült.'
 
   if (status === 401 && !unauthorized_timer) {
-    api_error_state.flash_message = 'A munkamenet lejárt. Átirányítás a bejelentkezéshez…'
+    showFlash('warning', translate('session_expired', 'Session expired. Redirecting to sign in…', interface_language.value))
     unauthorized_timer = window.setTimeout(() => {
       api_error_state.redirect_to_login = true
       unauthorized_timer = undefined

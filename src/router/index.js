@@ -20,6 +20,7 @@ export const router = createRouter({
     { path: '/register', name: 'register', component: RegisterView },
     { path: '/add_entry', name: 'add_entry', component: AddEntryView, meta: { requires_auth: true } },
     { path: '/manage_users', name: 'manage_users', component: UsersView, meta: { requires_auth: true, requires_admin: true } },
+    { path: '/admin/help', name: 'admin_help', component: UsersView, props: { help: true }, meta: { requires_auth: true, requires_admin: true } },
     { path: '/contribute', name: 'contribute', component: ContributeView },
   ],
 })

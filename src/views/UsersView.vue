@@ -1,67 +1,130 @@
 <script setup>
-import { onScopeDispose, reactive, ref, watch } from 'vue'
+import { computed, onScopeDispose, reactive, ref, watch } from 'vue'
+import { showFlash } from '../lib/flash.js'
 import { api_http } from '../lib/http.js'
+import { interface_language, translate } from '../lib/translations.js'
 import { useAuthStore } from '../stores/auth.js'
 
+const props = defineProps({ help: Boolean })
 const auth = useAuthStore()
+const allowed = computed(() => Boolean(auth.user && auth.token && auth.can_manage_users))
+const text = (key, fallback) => translate(key, fallback, interface_language.value)
+const adminHeaders = () => ({ Authorization: `Bearer ${auth.token}`, Accept: 'application/json' })
+const unlocking = ref(null)
 const selected = ref(null)
 const promoting = ref(null)
-const notice = ref('')
-const promotionError = ref('')
+const accessStatus = ref(null)
+
+function accessDenied(error) {
+  const status = error.response?.status
+  if (status !== 401 && status !== 403) return false
+  accessStatus.value = status
+  auth.can_manage_users = false
+  return true
+}
+
+async function unlock(user, attempt) {
+  if (!allowed.value || !attempt?.locked_at || !attempt.id || unlocking.value !== null) return
+  const question = text('users_unlock_confirm', 'Are you sure you want to unlock {name}?')
+  if (!window.confirm(question.replace('{name}', () => user.name || user.email))) return
+
+  unlocking.value = attempt.id
+  try {
+    const { data } = await api_http.post(`/admin/login-lockouts/${attempt.id}/unlock`, undefined, {
+      headers: adminHeaders(),
+    })
+    if (data?.success !== true) throw new Error('Unlock not confirmed')
+    showFlash('success', text('users_unlock_success', 'User successfully unlocked.'))
+    await loadUsers(users.state.page)
+  } catch (error) {
+    if (accessDenied(error)) return
+    if (error.response?.status === 404) {
+      showFlash('warning', text('users_lockout_missing', 'Lockout no longer exists.'))
+      await loadUsers(users.state.page)
+    } else {
+      showFlash('error', text('users_unlock_error', 'Could not unlock the user. Please try again.'))
+    }
+  } finally {
+    unlocking.value = null
+  }
+}
 
 async function addAdmin(user) {
-  if (promoting.value || !auth.can_manage_users || user.is_admin || user.id === auth.user?.id) return
+  if (promoting.value || !allowed.value || user.is_admin || user.id === auth.user?.id) return
   if (!window.confirm(`Add ${user.name || user.email} (${user.email}) to admins? They will be able to manage users and review login activity.`)) return
 
   promoting.value = user.id
-  notice.value = ''
-  promotionError.value = ''
   try {
     const { data } = await api_http.post(`/admin/users/${user.id}/promote`, {}, {
-      headers: { Authorization: `Bearer ${auth.token}`, Accept: 'application/json' },
+      headers: adminHeaders(),
     })
     if (data?.success !== true) throw new Error('Promotion not confirmed')
     user.is_admin = true
-    notice.value = `${user.email} is now an admin.`
+    showFlash('success', `${user.email} is now an admin.`)
     if (selected.value?.id === user.id) loadEvents()
   } catch (error) {
-    promotionError.value = error.response?.status === 403
-      ? 'You do not have permission to add admins.'
-      : 'Could not confirm admin access. Refresh the list before trying again.'
+    if (accessDenied(error)) return
+    showFlash('error', 'Could not confirm admin access. Refresh the list before trying again.')
   } finally {
     promoting.value = null
   }
 }
 
-function useAdminList() {
+async function getPage(path, page, signal) {
+  const { data } = await api_http.get(path, {
+    params: { page }, headers: adminHeaders(), signal,
+  })
+  if (!Array.isArray(data.data)) throw new Error('Invalid list response')
+  const pagination = data.meta ?? data
+  return { rows: data.data, page: pagination.current_page, last: pagination.last_page }
+}
+
+async function getHelpPage(path, page, signal) {
+  const lockouts = await getPage(path, page, signal)
+  const pending = new Map(lockouts.rows.filter(row => row.assistance_pending)
+    .map(row => [row.user_id, row]))
+  // User and lockout pages have different sort orders.
+  const rows = []
+  for (let number = 1; pending.size; number++) {
+    const usersPage = await getPage('/admin/users', number, signal)
+    for (const { user, attempt } of usersPage.rows) {
+      const lockout = pending.get(user.id)
+      if (!lockout) continue
+      pending.delete(user.id)
+      if (attempt?.locked_at && attempt.id === lockout.id) {
+        rows.push({ user, attempt, json: formatJson(lockout.assistance) })
+      }
+    }
+    if (number >= usersPage.last) break
+  }
+  return { ...lockouts, rows }
+}
+
+function useAdminList(fetchPage = getPage) {
   const state = reactive({ rows: [], page: 1, last: 1, loading: false, error: '' })
   let request
   onScopeDispose(() => request?.abort())
+  watch(allowed, permitted => {
+    if (!permitted) {
+      request?.abort()
+      state.rows = []
+    }
+  }, { flush: 'sync' })
 
   async function load(path, page = 1) {
+    if (!allowed.value) return
     request?.abort()
     request = new AbortController()
     const { signal } = request
     Object.assign(state, { rows: [], page, last: 1, loading: true, error: '' })
     try {
-      const { data } = await api_http.get(path, {
-        params: { page },
-        headers: { Authorization: `Bearer ${auth.token}`, Accept: 'application/json' },
-        signal,
-      })
+      const result = await fetchPage(path, page, signal)
       if (signal.aborted) return
-      if (!Array.isArray(data.data)) throw new Error('Invalid list response')
-      // Laravel resource collections nest pagination under meta, ordinary paginators do not.
-      const pagination = data.meta ?? data
-      state.page = pagination.current_page
-      state.last = pagination.last_page
-      state.rows = data.data
+      Object.assign(state, result)
+      return true
     } catch (error) {
-      if (signal.aborted) return
-      if ([401, 403].includes(error.response?.status)) auth.can_manage_users = false
-      state.error = error.response?.status === 403
-        ? 'You do not have permission to view this information.'
-        : 'Could not load the data. Please try again.'
+      if (signal.aborted || accessDenied(error)) return
+      state.error = 'Could not load the data. Please try again.'
     } finally {
       if (!signal.aborted) state.loading = false
     }
@@ -69,104 +132,158 @@ function useAdminList() {
   return { state, load }
 }
 
-const users = useAdminList()
+const users = useAdminList(props.help ? getHelpPage : getPage)
 const events = useAdminList()
+const detailsDialog = ref(null)
+const viewedEvent = ref(null)
+
+function showJson(title, json) {
+  viewedEvent.value = { title, json }
+  detailsDialog.value.showModal()
+}
+
+function formatJson(details) {
+  if (typeof details === 'string' && !/^\s*[{\[]/.test(details)) return null
+  try {
+    const value = typeof details === 'string' ? JSON.parse(details) : details
+    return value && typeof value === 'object' ? JSON.stringify(value, null, 2) : null
+  } catch {
+    return null
+  }
+}
+
+const eventRows = computed(() => events.state.rows.map(event => ({
+  ...event, json: formatJson(event.details),
+})))
 
 async function loadUsers(page = 1) {
-  const previous = selected.value?.id
-  selected.value = null
-  await users.load('/admin/users', page)
+  const path = props.help ? '/admin/login-lockouts' : '/admin/users'
+  if (!await users.load(path, page) || props.help) return
   const rows = users.state.rows
-  selected.value = (rows.find(row => row.user.id === previous)
-    ?? rows.find(row => row.attempt?.locked_at) ?? rows[0])?.user ?? null
+  const previous = rows.find(row => row.user.id === selected.value?.id)
+  selected.value = (previous ?? rows.find(row => row.attempt?.locked_at) ?? rows[0])?.user ?? null
+  if (selected.value) await loadEvents(previous ? events.state.page : 1)
+}
+
+function selectUser(user) {
+  if (selected.value?.id === user.id) return
+  selected.value = user
+  loadEvents()
 }
 
 function loadEvents(page = 1) {
   return events.load(`/admin/users/${selected.value.id}/events`, page)
 }
 
-watch(selected, user => {
-  if (user) loadEvents()
-})
-loadUsers()
+watch(allowed, permitted => {
+  selected.value = viewedEvent.value = null
+  if (permitted) {
+    accessStatus.value = null
+    loadUsers()
+  }
+}, { immediate: true, flush: 'sync' })
 </script>
 
 <template>
-  <main class="manage-users">
+  <p v-if="!allowed" role="alert">
+    {{ accessStatus === 401 || !auth.user || !auth.token ? text('users_auth_required', 'Authentication required.')
+      : text('users_permission_denied', 'Insufficient permissions.') }}
+  </p>
+  <main v-else class="manage-users">
     <section>
       <div class="heading">
-        <h2 id="users-heading">Manage users</h2>
+        <h2 id="users-heading">{{ help ? text('admin_help', 'HELP') : 'Manage users' }}</h2>
         <button class="name" :disabled="users.state.loading" @click="loadUsers(users.state.page)">Refresh</button>
       </div>
-      <p v-if="notice" role="status">{{ notice }}</p>
-      <p v-if="promotionError" class="field-error" role="alert">{{ promotionError }}</p>
       <div class="table-scroll" tabindex="0" role="region" aria-labelledby="users-heading">
         <table aria-labelledby="users-heading">
           <thead>
             <tr>
-              <th>Name</th>
-              <th>Email</th>
-              <th>Account status</th>
-              <th>Failed attempts</th>
-              <th>Login restriction</th>
-              <th>Actions</th>
-              <th>Add to admins</th>
-              <th>User group</th>
-              <th>Application IDs</th>
+              <th>{{ text('users_name', 'Name') }}</th>
+              <template v-if="help">
+                <th>{{ text('users_details', 'Details') }}</th>
+                <th>{{ text('users_unlock', 'Unlock') }}</th>
+              </template>
+              <template v-else>
+                <th>Email</th>
+                <th>Account status</th>
+                <th>Failed attempts</th>
+                <th>{{ text('users_login_restriction', 'Login restriction') }}</th>
+                <th>Actions</th>
+                <th>Add to admins</th>
+                <th>User group</th>
+                <th>Application IDs</th>
+              </template>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="{ user, status, attempt } in users.state.rows" :key="user.id" :class="{ selected: selected?.id === user.id }">
+            <tr v-for="{ user, status, attempt, json } in users.state.rows" :key="user.id" :class="{ selected: selected?.id === user.id }">
               <td>
-                <button class="name" type="button" :aria-pressed="selected?.id === user.id"
-                  aria-controls="user-events" @click="selected = user">{{ user.name || user.email }}</button>
+                <template v-if="help">{{ user.name || user.email }}</template>
+                <button v-else class="name" type="button" :aria-pressed="selected?.id === user.id"
+                  aria-controls="user-events" @click="selectUser(user)">{{ user.name || user.email }}</button>
               </td>
-              <td>{{ user.email }}</td>
-              <td><span class="status" :data-status="status">{{ status }}</span></td>
-              <td>{{ attempt?.failed_attempts ?? 0 }}</td>
-              <td>
-                <span v-if="attempt?.locked_at" class="status" data-status="Locked">
-                  Locked since {{ attempt.locked_at }}
-                </span>
-                <span v-else>—</span>
-              </td>
-              <td>
-                <div class="actions">
-                  <button v-if="attempt?.locked_at" type="button" disabled title="Unlock after investigation" aria-label="Unlock after investigation">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0M12 14v3"/></svg>
-                  </button>
-                  <button v-if="status === 'Disabled'" type="button" disabled title="Enable" aria-label="Enable">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
-                  </button>
-                  <button v-else type="button" disabled title="Disable" aria-label="Disable">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></svg>
-                  </button>
-                  <button type="button" disabled title="Edit" aria-label="Edit">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4"/></svg>
-                  </button>
-                </div>
-              </td>
-              <td class="admin-action">
-                <span v-if="user.is_admin || user.id === auth.user?.id">Admin</span>
-                <button v-else type="button" class="cap" title="Add to admins"
-                  :aria-label="`Add ${user.email} to admins`"
-                  :disabled="!auth.can_manage_users || promoting !== null || status !== 'Active' || !!attempt?.locked_at"
-                  @click="addAdmin(user)">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M2 9l10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v7"/>
-                  </svg>
+              <td v-if="help" class="details">
+                <button type="button" class="name" aria-haspopup="dialog" @click="showJson(user.name || user.email, json)">
+                  {{ text('users_view_json', 'View JSON') }}
                 </button>
               </td>
-              <td>{{ user.group }}</td>
-              <td>{{ user.apps.join(', ') }}</td>
+              <template v-else>
+                <td>{{ user.email }}</td>
+                <td><span class="status" :data-status="status">{{ status }}</span></td>
+                <td>{{ attempt?.failed_attempts ?? 0 }}</td>
+              </template>
+              <td>
+                <template v-if="attempt?.locked_at">
+                  <span v-if="!help" class="status" data-status="Locked">
+                    {{ text('users_locked_since', 'Locked since') }} {{ attempt.locked_at }}
+                  </span>
+                  <div v-if="attempt.id">
+                    <button type="button" class="btn btn-secondary" :disabled="unlocking !== null"
+                      @click="unlock(user, attempt)">
+                      {{ unlocking === attempt.id ? text('users_unlocking', 'Unlocking…') : text('users_unlock', 'Unlock') }}
+                    </button>
+                  </div>
+                </template>
+                <span v-else>—</span>
+              </td>
+              <template v-if="!help">
+                <td>
+                  <div class="actions">
+                    <button v-if="status === 'Disabled'" type="button" disabled title="Enable" aria-label="Enable">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
+                    </button>
+                    <button v-else type="button" disabled title="Disable" aria-label="Disable">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></svg>
+                    </button>
+                    <button type="button" disabled title="Edit" aria-label="Edit">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4"/></svg>
+                    </button>
+                  </div>
+                </td>
+                <td class="admin-action">
+                  <span v-if="user.is_admin || user.id === auth.user?.id">Admin</span>
+                  <button v-else type="button" class="cap" title="Add to admins"
+                    :aria-label="`Add ${user.email} to admins`"
+                    :disabled="promoting !== null || status !== 'Active' || !!attempt?.locked_at"
+                    @click="addAdmin(user)">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M2 9l10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v7"/>
+                    </svg>
+                  </button>
+                </td>
+                <td>{{ user.group }}</td>
+                <td>{{ user.apps?.join(', ') }}</td>
+              </template>
             </tr>
             <tr v-if="!users.state.rows.length">
-              <td colspan="9" role="status">
+              <td :colspan="help ? 3 : 9" role="status">
                 <span v-if="users.state.loading">Loading users…</span>
                 <template v-else-if="users.state.error">
                   {{ users.state.error }}
                   <button class="name" @click="loadUsers(users.state.page)">Retry</button>
                 </template>
+                <span v-else-if="help">{{ text('admin_help_empty', 'No pending help requests on this page.') }}</span>
                 <span v-else>No users found.</span>
               </td>
             </tr>
@@ -188,11 +305,20 @@ loadUsers()
             <tr><th>Event ID</th><th>Date</th><th>Event</th><th>Details</th><th>Origin</th></tr>
           </thead>
           <tbody>
-            <tr v-for="event in events.state.rows" :key="event.id">
+            <tr v-for="event in eventRows" :key="event.id">
               <td>{{ event.id }}</td>
               <td>{{ event.date }}</td>
-              <td><code>{{ event.event }}</code></td>
-              <td class="details">{{ event.details ?? '—' }}</td>
+              <td>
+                <code v-if="event.event === 'ASSISTANCE_REQUESTED'"><mark>{{ event.event }}</mark></code>
+                <code v-else>{{ event.event }}</code>
+              </td>
+              <td class="details">
+                <button v-if="event.json" type="button" class="name" aria-haspopup="dialog"
+                  @click="showJson(`${event.event} #${event.id}`, event.json)">
+                  {{ text('users_view_json', 'View JSON') }}
+                </button>
+                <template v-else>{{ event.details ?? '—' }}</template>
+              </td>
               <td>{{ event.origin ?? '—' }}</td>
             </tr>
             <tr v-if="!events.state.rows.length">
@@ -214,10 +340,30 @@ loadUsers()
         <button class="name" :disabled="events.state.page >= events.state.last" @click="loadEvents(events.state.page + 1)">Next</button>
       </nav>
     </section>
+    <dialog ref="detailsDialog" aria-labelledby="json-heading" @close="viewedEvent = null">
+      <h2 id="json-heading">{{ viewedEvent?.title }}</h2>
+      <pre>{{ viewedEvent?.json }}</pre>
+      <form method="dialog">
+        <button class="btn btn-secondary" autofocus>{{ text('users_close', 'Close') }}</button>
+      </form>
+    </dialog>
   </main>
 </template>
 
 <style scoped>
+dialog {
+  width: min(80vw, 720px);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--text-h);
+}
+dialog pre {
+  max-height: 60vh;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .manage-users {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -277,7 +423,7 @@ td {
   background: color-mix(in srgb, var(--accent) 8%, transparent);
   box-shadow: inset 3px 0 var(--accent);
 }
-button {
+button:where(:not(.btn)) {
   background: none;
   border: none;
   font: inherit;
