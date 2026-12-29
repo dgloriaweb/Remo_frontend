@@ -1,10 +1,11 @@
 import axios from 'axios'
 import { handleHttpError } from './errorHandler.js'
 
-const default_api_base_url = '/api'
+export const api_base_url = import.meta.env.VITE_API_BASE_URL
 
-// Auth endpoints (login/logout/etc)
-export const api_base_url = import.meta.env.VITE_API_BASE_URL ?? default_api_base_url
+export function pathWithId(template, id) {
+  return template.replace('{id}', encodeURIComponent(id))
+}
 
 export const api_http = axios.create({
   baseURL: api_base_url,

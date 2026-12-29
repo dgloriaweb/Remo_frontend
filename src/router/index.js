@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 
 import DashboardView from '../views/DashboardView.vue'
 import HomeView from '../views/HomeView.vue'
+import PasswordResetView from '../views/PasswordResetView.vue'
 import LoginView from '../views/LoginView.vue'
 import EditUsernameView from '../views/EditUsernameView.vue'
 import RegisterView from '../views/RegisterView.vue'
@@ -15,6 +16,8 @@ export const router = createRouter({
   routes: [
     { path: '/', name: 'home', component: DashboardView },
     { path: '/feature-requests', name: 'feature-requests', component: HomeView },
+    { path: import.meta.env.VITE_PASSWORD_RESET_PAGE, name: 'forgot_password', component: PasswordResetView },
+    { path: import.meta.env.VITE_PASSWORD_RESET_PAGE + '/:token', name: 'reset_password', component: PasswordResetView },
     { path: '/login', name: 'login', component: LoginView },
     { path: '/edit_username', name: 'edit_username', component: EditUsernameView, meta: { requires_auth: true } },
     { path: '/register', name: 'register', component: RegisterView },

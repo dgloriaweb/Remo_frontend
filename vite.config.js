@@ -1,34 +1,40 @@
+import { readFileSync } from 'node:fs'
+import { parseEnv } from 'node:util'
 import vue from '@vitejs/plugin-vue'
 import { defineConfig, loadEnv } from 'vite'
 
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), '')
-  const dev_proxy_target = env.VITE_DEV_PROXY_TARGET ?? 'http://127.0.0.1:8000'
+  const defaults = parseEnv(readFileSync(new URL('./.env.example', import.meta.url), 'utf8'))
+  const env = { ...defaults, ...loadEnv(mode, process.cwd(), '') }
+  const port = Number(env.DEV_PORT)
+  const target = env.VITE_DEV_PROXY_TARGET
+  const proxy = {}
+  for (const path of [env.VITE_CSRF_COOKIE_PATH, env.VITE_FORGOT_PASSWORD_PATH, env.VITE_RESET_PASSWORD_PATH]) {
+    if (!/^\/[a-zA-Z0-9_/-]+$/.test(path)) throw new Error('Expected a same-origin Laravel web path')
+    proxy['^' + path + '$'] = { target, changeOrigin: true }
+  }
+
+  if (env.VITE_API_BASE_URL.startsWith('/')) {
+    proxy[env.VITE_API_BASE_URL] = {
+      target,
+      changeOrigin: true,
+      configure(proxy) {
+        proxy.on('proxyReq', (proxy_request, request) => {
+          if (!proxy_request.getHeader('origin') && request.headers.host) {
+            const protocol = request.socket.encrypted ? 'https' : 'http'
+            proxy_request.setHeader('Origin', `${protocol}://${request.headers.host}`)
+          }
+        })
+      },
+    }
+  }
 
   return {
     plugins: [vue()],
-    server: {
-      host: true,
-      port: 5175,
-      strictPort: true,
-      proxy: {
-        '/api': {
-          target: dev_proxy_target,
-          changeOrigin: true,
-          configure: (proxy) => {
-            proxy.on('proxyReq', (proxy_request, request) => {
-              if (!proxy_request.getHeader('origin') && request.headers.host) {
-                proxy_request.setHeader('Origin', `http://${request.headers.host}`)
-              }
-            })
-          },
-        },
-      },
-    },
-    preview: {
-      port: 5175,
-      strictPort: true,
-    },
+    define: Object.fromEntries(Object.keys(defaults)
+      .filter(key => key.startsWith('VITE_'))
+      .map(key => [`import.meta.env.${key}`, JSON.stringify(env[key])])),
+    server: { host: true, port, strictPort: true, proxy },
+    preview: { port, strictPort: true },
   }
 })
-

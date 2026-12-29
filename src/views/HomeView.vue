@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from "vue";
-import { api_http } from "../lib/http.js";
+import { api_http, pathWithId } from "../lib/http.js";
 import { useAuthStore } from "../stores/auth.js";
 
 import { useCategories } from "../composables/useCategories.js";
@@ -28,7 +28,7 @@ async function open_entry(idea) {
 
   discussions_loading.value = true;
   try {
-    const response = await api_http.get(`/entries/${entry_id}/discussions`, {
+    const response = await api_http.get(pathWithId(import.meta.env.VITE_DISCUSSIONS_PATH, entry_id), {
       headers: auth_store.token ? { Authorization: `Bearer ${auth_store.token}` } : {},
     });
     const discussions = Array.isArray(response.data) ? response.data : response.data.data;

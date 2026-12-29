@@ -1,7 +1,8 @@
 <script setup>
 import { computed, onScopeDispose, reactive, ref, watch } from 'vue'
+import ConfirmModal from '../components/ConfirmModal.vue'
 import { showFlash } from '../lib/flash.js'
-import { api_http } from '../lib/http.js'
+import { api_http, pathWithId } from '../lib/http.js'
 import { interface_language, translate } from '../lib/translations.js'
 import { useAuthStore } from '../stores/auth.js'
 
@@ -10,6 +11,7 @@ const auth = useAuthStore()
 const allowed = computed(() => Boolean(auth.user && auth.token && auth.can_manage_users))
 const text = (key, fallback) => translate(key, fallback, interface_language.value)
 const adminHeaders = () => ({ Authorization: `Bearer ${auth.token}`, Accept: 'application/json' })
+const confirmation = ref(null)
 const unlocking = ref(null)
 const selected = ref(null)
 const promoting = ref(null)
@@ -26,11 +28,17 @@ function accessDenied(error) {
 async function unlock(user, attempt) {
   if (!allowed.value || !attempt?.locked_at || !attempt.id || unlocking.value !== null) return
   const question = text('users_unlock_confirm', 'Are you sure you want to unlock {name}?')
-  if (!window.confirm(question.replace('{name}', () => user.name || user.email))) return
+  const confirmed = await confirmation.value.confirm({
+    type: 'warning',
+    title: text('users_unlock_title', 'Unlock user'),
+    message: question.replace('{name}', () => user.name || user.email),
+    label: text('users_unlock', 'Unlock'),
+  })
+  if (!confirmed || !allowed.value) return
 
   unlocking.value = attempt.id
   try {
-    const { data } = await api_http.post(`/admin/login-lockouts/${attempt.id}/unlock`, undefined, {
+    const { data } = await api_http.post(pathWithId(import.meta.env.VITE_ADMIN_UNLOCK_PATH, attempt.id), undefined, {
       headers: adminHeaders(),
     })
     if (data?.success !== true) throw new Error('Unlock not confirmed')
@@ -51,11 +59,18 @@ async function unlock(user, attempt) {
 
 async function addAdmin(user) {
   if (promoting.value || !allowed.value || user.is_admin || user.id === auth.user?.id) return
-  if (!window.confirm(`Add ${user.name || user.email} (${user.email}) to admins? They will be able to manage users and review login activity.`)) return
+  const confirmed = await confirmation.value.confirm({
+    title: text('users_promote_title', 'Add to admins'),
+    message: text('users_promote_confirm', 'Give {user} administrator access?')
+      .replace('{user}', () => user.name ? `${user.name} (${user.email})` : user.email),
+    details: text('users_promote_details', 'They will be able to manage users and review login activity.'),
+    label: text('users_promote_title', 'Add to admins'),
+  })
+  if (!confirmed || !allowed.value) return
 
   promoting.value = user.id
   try {
-    const { data } = await api_http.post(`/admin/users/${user.id}/promote`, {}, {
+    const { data } = await api_http.post(pathWithId(import.meta.env.VITE_ADMIN_PROMOTE_PATH, user.id), {}, {
       headers: adminHeaders(),
     })
     if (data?.success !== true) throw new Error('Promotion not confirmed')
@@ -86,7 +101,7 @@ async function getHelpPage(path, page, signal) {
   // User and lockout pages have different sort orders.
   const rows = []
   for (let number = 1; pending.size; number++) {
-    const usersPage = await getPage('/admin/users', number, signal)
+    const usersPage = await getPage(import.meta.env.VITE_ADMIN_USERS_PATH, number, signal)
     for (const { user, attempt } of usersPage.rows) {
       const lockout = pending.get(user.id)
       if (!lockout) continue
@@ -157,7 +172,7 @@ const eventRows = computed(() => events.state.rows.map(event => ({
 })))
 
 async function loadUsers(page = 1) {
-  const path = props.help ? '/admin/login-lockouts' : '/admin/users'
+  const path = props.help ? import.meta.env.VITE_ADMIN_LOCKOUTS_PATH : import.meta.env.VITE_ADMIN_USERS_PATH
   if (!await users.load(path, page) || props.help) return
   const rows = users.state.rows
   const previous = rows.find(row => row.user.id === selected.value?.id)
@@ -172,7 +187,7 @@ function selectUser(user) {
 }
 
 function loadEvents(page = 1) {
-  return events.load(`/admin/users/${selected.value.id}/events`, page)
+  return events.load(pathWithId(import.meta.env.VITE_ADMIN_EVENTS_PATH, selected.value.id), page)
 }
 
 watch(allowed, permitted => {
@@ -319,7 +334,7 @@ watch(allowed, permitted => {
                 </button>
                 <template v-else>{{ event.details ?? '—' }}</template>
               </td>
-              <td>{{ event.origin ?? '—' }}</td>
+              <td class="origin">{{ event.origin ?? '—' }}</td>
             </tr>
             <tr v-if="!events.state.rows.length">
               <td colspan="5" role="status">
@@ -340,25 +355,26 @@ watch(allowed, permitted => {
         <button class="name" :disabled="events.state.page >= events.state.last" @click="loadEvents(events.state.page + 1)">Next</button>
       </nav>
     </section>
-    <dialog ref="detailsDialog" aria-labelledby="json-heading" @close="viewedEvent = null">
+    <ConfirmModal ref="confirmation" />
+    <dialog class="json-dialog" ref="detailsDialog" aria-labelledby="json-heading" @close="viewedEvent = null">
       <h2 id="json-heading">{{ viewedEvent?.title }}</h2>
       <pre>{{ viewedEvent?.json }}</pre>
       <form method="dialog">
-        <button class="btn btn-secondary" autofocus>{{ text('users_close', 'Close') }}</button>
+        <button class="btn btn-secondary" autofocus>{{ text('close', 'Close') }}</button>
       </form>
     </dialog>
   </main>
 </template>
 
 <style scoped>
-dialog {
+.json-dialog {
   width: min(80vw, 720px);
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--bg);
   color: var(--text-h);
 }
-dialog pre {
+.json-dialog pre {
   max-height: 60vh;
   overflow: auto;
   white-space: pre-wrap;
@@ -396,8 +412,21 @@ h2 {
   border: 1px solid var(--border);
   border-radius: 12px;
 }
-section:first-child .table-scroll {
-  max-height: max(175px, 45dvh);
+@media (min-width: 701px) and (min-height: 560px) {
+  .manage-users:has(#user-events) {
+    grid-template-rows: fit-content(45%) minmax(0, 1fr);
+  }
+  section {
+    min-height: 0;
+  }
+  .heading, h2, nav {
+    flex-shrink: 0;
+  }
+}
+@media (max-width: 700px), (max-height: 559px) {
+  .table-scroll {
+    max-height: max(175px, 45dvh);
+  }
 }
 table {
   width: 100%;
@@ -412,7 +441,7 @@ th, td {
 th {
   position: sticky;
   top: 0;
-  background: color-mix(in srgb, var(--text) 9%, var(--bg));
+  background: var(--table-heading-bg);
   color: var(--text-h);
   font-weight: 600;
 }
@@ -420,7 +449,7 @@ td {
   border-top: 1px solid var(--border);
 }
 .selected {
-  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  background: var(--selected-bg);
   box-shadow: inset 3px 0 var(--accent);
 }
 button:where(:not(.btn)) {
@@ -428,7 +457,6 @@ button:where(:not(.btn)) {
   border: none;
   font: inherit;
   padding: 0;
-  color: inherit;
 }
 .name {
   font-weight: 600;
@@ -454,10 +482,10 @@ button:where(:not(.btn)) {
   background: currentColor;
 }
 .status[data-status="Active"]::before {
-  background: #21966b;
+  background: var(--status-success);
 }
 .status[data-status="Locked"]::before {
-  background: #d58720;
+  background: var(--status-warning);
 }
 .actions {
   display: flex;
@@ -481,7 +509,7 @@ button:where(:not(.btn)) {
   cursor: pointer;
 }
 .cap:hover:enabled {
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  background: var(--menu-hover);
 }
 .cap:disabled {
   opacity: 0.5;
@@ -495,9 +523,14 @@ svg {
   stroke-width: 1.8;
   stroke-linejoin: round;
 }
-.details {
+.details, .origin {
   white-space: normal;
-  min-width: 14em;
-  width: 100%;
+  overflow-wrap: anywhere;
+}
+#user-events th, #user-events td {
+  padding-inline: 10px;
+}
+#user-events td:nth-child(2) {
+  white-space: normal;
 }
 </style>

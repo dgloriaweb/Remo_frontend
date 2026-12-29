@@ -10,7 +10,7 @@ export function useCategories() {
   onMounted(async () => {
     try {
       const application_id = await application_store.loadApplicationContext()
-      const response = await api_http.get('/categories', {
+      const response = await api_http.get(import.meta.env.VITE_CATEGORIES_PATH, {
         params: { application_id },
       })
       categories.value = Array.isArray(response.data) ? response.data : response.data.data

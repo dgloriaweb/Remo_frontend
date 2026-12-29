@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { useAuthStore } from './stores/auth.js'
 import { api_error_state } from './lib/errorHandler.js'
 import { interface_language, translate } from './lib/translations.js'
+import { showFlash } from './lib/flash.js'
 import FlashMessage from './components/FlashMessage.vue'
 import LanguageSelector from './components/LanguageSelector.vue'
 
@@ -46,6 +47,7 @@ async function on_logout() {
   close_mobile_menu()
   await auth_store.logout()
   await router.replace('/')
+  showFlash('success', translate('logout_success', 'You’ve signed out of this browser.', interface_language.value))
 }
 </script>
 

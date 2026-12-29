@@ -19,7 +19,7 @@ export const useApplicationStore = defineStore('application', {
   actions: {
     async loadApplicationContext() {
       if (!application_context_request) {
-        application_context_request = api_http.get('/application-context')
+        application_context_request = api_http.get(import.meta.env.VITE_APPLICATION_CONTEXT_PATH)
           .then((response) => {
             const application_id = Number(response.data?.application_id ?? response.data?.data?.application_id)
             if (!Number.isSafeInteger(application_id) || application_id < 1) {

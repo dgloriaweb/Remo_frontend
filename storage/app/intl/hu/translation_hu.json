@@ -1,5 +1,96 @@
 {
   "frontend": {
+    "forgot_password": {
+      "en": "Forgot your password?",
+      "hu": "Elfelejtetted a jelszavad?"
+    },
+    "reset_mismatch": {
+      "en": "Passwords must match.",
+      "hu": "A jelszavaknak egyezniük kell."
+    },
+    "reset_done": {
+      "en": "Password reset. Sign in with your new password.",
+      "hu": "A jelszavad megváltozott. Jelentkezz be az új jelszóval."
+    },
+    "reset_failed": {
+      "en": "Unable to reset your password. Please try again.",
+      "hu": "Nem sikerült visszaállítani a jelszavad. Próbáld újra."
+    },
+    "reset_title": {
+      "en": "Reset password",
+      "hu": "Jelszó visszaállítása"
+    },
+    "reset_sent": {
+      "en": "If an account matches this email, a password reset link will be sent. Check your inbox for the latest link.",
+      "hu": "Ha ehhez az e-mail-címhez tartozik fiók, küldünk egy jelszó-visszaállító linket. A legutóbbi levélben található linket használd."
+    },
+    "reset_email": {
+      "en": "Account email",
+      "hu": "A fiók e-mail-címe"
+    },
+    "reset_new": {
+      "en": "New password",
+      "hu": "Új jelszó"
+    },
+    "reset_confirm": {
+      "en": "Confirm new password",
+      "hu": "Új jelszó megerősítése"
+    },
+    "reset_wait": {
+      "en": "Please wait…",
+      "hu": "Kérjük, várj…"
+    },
+    "reset_send": {
+      "en": "Send reset link",
+      "hu": "Visszaállító link küldése"
+    },
+    "reset_again": {
+      "en": "Request a new link",
+      "hu": "Új link kérése"
+    },
+    "reset_login": {
+      "en": "Back to login",
+      "hu": "Vissza a bejelentkezéshez"
+    },
+    "login_one_attempt": {
+      "en": "1 attempt remaining.",
+      "hu": "Még 1 próbálkozás maradt."
+    },
+    "login_attempts": {
+      "en": "{count} attempts remaining.",
+      "hu": "Még {count} próbálkozás maradt."
+    },
+    "modal_warning": { "en": "Warning", "hu": "Figyelmeztetés" },
+    "modal_success": { "en": "Success", "hu": "Siker" },
+    "modal_error": { "en": "Error", "hu": "Hiba" },
+    "modal_read_more": {
+      "en": "Read more…",
+      "hu": "További részletek…"
+    },
+    "users_unlock_title": {
+      "en": "Unlock user",
+      "hu": "Felhasználó zárolásának feloldása"
+    },
+    "users_promote_title": {
+      "en": "Add to admins",
+      "hu": "Hozzáadás az adminisztrátorokhoz"
+    },
+    "users_promote_confirm": {
+      "en": "Give {user} administrator access?",
+      "hu": "Adminisztrátori jogosultságot ad ennek a felhasználónak: {user}?"
+    },
+    "users_promote_details": {
+      "en": "They will be able to manage users and review login activity.",
+      "hu": "A felhasználó kezelheti a felhasználói fiókokat és áttekintheti a bejelentkezési előzményeket."
+    },
+    "modal_cancel": {
+      "en": "Cancel",
+      "hu": "Mégse"
+    },
+    "logout_success": {
+      "en": "You’ve signed out of this browser.",
+      "hu": "Kijelentkeztél ebből a böngészőből."
+    },
     "session_expired": {
       "en": "Session expired. Redirecting to sign in…",
       "hu": "A munkamenet lejárt. Átirányítás a bejelentkezéshez…"
@@ -24,7 +115,7 @@
       "en": "View JSON",
       "hu": "JSON megtekintése"
     },
-    "users_close": {
+    "close": {
       "en": "Close",
       "hu": "Bezárás"
     },

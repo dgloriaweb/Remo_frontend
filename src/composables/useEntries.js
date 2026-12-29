@@ -11,7 +11,7 @@ export function useEntries() {
   onMounted(async () => {
     try {
       const application_id = await application_store.loadApplicationContext()
-      const response = await api_http.get('/entries', {
+      const response = await api_http.get(import.meta.env.VITE_ENTRIES_PATH, {
         params: { application_id },
       })
       entries.value = Array.isArray(response.data) ? response.data : response.data.data

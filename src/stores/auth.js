@@ -3,8 +3,8 @@ import { auth_http } from '../lib/http.js'
 import { useApplicationStore } from './application.js'
 import { migrateSessionStorageKey } from '../lib/storage.js'
 
-const login_path = import.meta.env.VITE_AUTH_LOGIN_PATH ?? '/login'
-const register_path = import.meta.env.VITE_AUTH_REGISTER_PATH ?? '/register'
+const login_path = import.meta.env.VITE_AUTH_LOGIN_PATH
+const register_path = import.meta.env.VITE_AUTH_REGISTER_PATH
 const session_token_key = 'application.auth.token'
 const session_user_key = 'application.auth.user'
 
@@ -28,6 +28,7 @@ export const useAuthStore = defineStore('auth', {
     is_loading: false,
     last_error: null,
     login_locked: false,
+    attempts_remaining: null,
     can_manage_users: false,
   }),
   actions: {
@@ -39,11 +40,10 @@ export const useAuthStore = defineStore('auth', {
       }
       let allowed = false
       try {
-        // Use the same Laravel gate as the grid without downloading the user list.
-        const response = await auth_http.head('/admin/users', {
+        const { data } = await auth_http.get(import.meta.env.VITE_ADMIN_ACCESS_PATH, {
           headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
         })
-        allowed = response.status === 200 && response.headers['content-type']?.includes('application/json') === true
+        allowed = data?.success === true && data?.is_admin === true
       } catch {
         // Keep admin navigation hidden if permission cannot be confirmed.
       }
@@ -54,6 +54,7 @@ export const useAuthStore = defineStore('auth', {
 
     async login(email, password) {
       this.login_locked = false
+      this.attempts_remaining = null
       this.is_loading = true
       this.last_error = null
       try {
@@ -75,15 +76,9 @@ export const useAuthStore = defineStore('auth', {
         return true
       } catch (error) {
         this.login_locked = error.response?.status === 429 && error.response.data?.code === 'login_locked'
-        if (error.response?.status === 422) {
-          this.last_error = 'The provided credentials are incorrect.'
-          return false
-        }
-        const message =
-          error?.response?.data?.message ??
-          error?.response?.data?.error ??
-          error?.message ??
-          'Request failed'
+        const data = error.response?.data
+        this.attempts_remaining = data?.attempts_remaining ?? null
+        const message = data?.message ?? data?.errors?.email?.[0] ?? data?.error ?? error.message ?? 'Login failed'
         this.last_error = String(message)
         return false
       } finally {
@@ -141,7 +136,7 @@ export const useAuthStore = defineStore('auth', {
       const token = this.token
       const { data } = await auth_http.request({
         method,
-        url: '/user/name',
+        url: import.meta.env.VITE_USERNAME_PATH,
         headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
         data: payload,
       })
@@ -157,7 +152,7 @@ export const useAuthStore = defineStore('auth', {
     async logout() {
       try {
         if (this.token) {
-          await auth_http.post('/logout', {}, {
+          await auth_http.post(import.meta.env.VITE_AUTH_LOGOUT_PATH, {}, {
             headers: { Authorization: `Bearer ${this.token}` },
           })
         }

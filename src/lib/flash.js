@@ -5,8 +5,11 @@ let timer
 
 export function showFlash(type, message) {
   clearTimeout(timer)
-  flash.value = { type, message }
-  timer = setTimeout(() => {
-    flash.value = null
-  }, 1500)
+  flash.value = { id: Symbol(), type, message }
+  timer = setTimeout(dismissFlash, 3000)
+}
+
+export function dismissFlash() {
+  clearTimeout(timer)
+  flash.value = null
 }

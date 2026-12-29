@@ -6,6 +6,12 @@ When running the frontend on localhost, the backend temporarily maps the local o
 
 phpmyadmin url: http://localhost/phpmyadmin/
 
+## Frontend endpoints
+
+Vite reads public defaults from `.env.example`. Override individual settings in `.env.local` or the deployment environment. Restart Vite or rebuild after changes. Keep secrets out of `VITE_*` variables. Paths containing `{id}` use the selected record's ID.
+
+The password reset form uses Laravel's same-origin web routes. Vite proxies them during development. In production, route those paths to Laravel before the SPA fallback. Laravel's `FRONTEND_URL` and reset link path must match the deployed frontend.
+
 ## Applications
 
 | id  | name                   | url                                |
@@ -51,6 +57,8 @@ phpmyadmin url: http://localhost/phpmyadmin/
 - [x] create link table between users and applications, so that I can be a user/member for all applications (don't want a list of app_ids in the users table)
 - [x] assign entries to applications (think)
 - [x] assign category entries to app_id
+- [x] Centralise the chosen pastel palette, button hover colours and flash message colours in CSS variables.
+- [ ] Admin->User events log list all app user events, registration, login, etc.
 - [ ]  Hide login link if user is logged in
 - [ ] Check discussion and vote dependencies against the live database. - check how this works
 - [ ] Ensure application-specific filtering and membership validation.

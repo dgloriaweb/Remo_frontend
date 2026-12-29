@@ -7,7 +7,7 @@ export function useStatuses() {
 
   onMounted(async () => {
     try {
-      const response = await api_http.get('/statuses')
+      const response = await api_http.get(import.meta.env.VITE_STATUSES_PATH)
       statuses.value = Array.isArray(response.data) ? response.data : response.data.data
       if (!Array.isArray(statuses.value)) {
         throw new Error('Unexpected statuses response')
