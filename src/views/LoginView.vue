@@ -84,7 +84,7 @@ async function on_submit(event) {
         <div class="form-field">
           <label for="login-email">Email</label>
           <input ref="emailInput" id="login-email" :readonly="busy" class="form-control form-control-full" v-model="email" type="email"
-            name="email" required autocomplete="email" :aria-describedby="login_error ? 'login-error' : undefined" />
+            name="email" required autocomplete="username" :aria-describedby="login_error ? 'login-error' : undefined" />
           <p v-if="login_error" id="login-error" class="text-error" role="alert">
             <strong v-if="locked">Your account has been locked.</strong>
             <span v-else>{{ login_error }}</span>

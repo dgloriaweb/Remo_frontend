@@ -50,23 +50,23 @@ async function on_submit() {
       <template v-else>
         <label class="form-field">
           <span>Username (optional)</span>
-          <input class="form-control form-control-full" v-model.trim="username" type="text" name="name" autocomplete="username" maxlength="255" />
+          <input class="form-control form-control-full" v-model.trim="username" type="text" id="register-nickname" name="name" autocomplete="nickname" maxlength="255" />
         </label>
 
         <label class="form-field">
           <span>Email</span>
-          <input class="form-control form-control-full" v-model.trim="email" type="email" autocomplete="email" maxlength="255" required />
+          <input class="form-control form-control-full" v-model.trim="email" type="email" id="register-email" name="email" autocomplete="username" maxlength="255" required />
         </label>
 
         <label class="form-field">
           <span>Password</span>
-          <input class="form-control form-control-full" v-model="password" type="password" autocomplete="new-password" minlength="8" required />
+          <input class="form-control form-control-full" v-model="password" type="password" id="register-password" name="password" autocomplete="new-password" minlength="8" required />
         </label>
 
         <label class="form-field">
           <span>Confirm password</span>
           <p v-if="confirmation_error" id="confirmation-error" class="field-error" role="alert">{{ confirmation_error }}</p>
-          <input class="form-control form-control-full" v-model="password_confirmation" type="password" autocomplete="new-password" required :aria-invalid="Boolean(confirmation_error)" :aria-describedby="confirmation_error ? 'confirmation-error' : undefined" />
+          <input class="form-control form-control-full" v-model="password_confirmation" type="password" id="register-password-confirmation" name="password_confirmation" autocomplete="new-password" required :aria-invalid="Boolean(confirmation_error)" :aria-describedby="confirmation_error ? 'confirmation-error' : undefined" />
         </label>
 
         <p v-if="register_error" class="field-error" role="alert">{{ register_error }}</p>
