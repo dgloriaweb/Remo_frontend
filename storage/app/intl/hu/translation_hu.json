@@ -87,6 +87,10 @@
       "en": "Cancel",
       "hu": "Mégsem"
     },
+    "register_success": {
+      "en": "Account created.",
+      "hu": "A fiók létrejött."
+    },
     "logout_success": {
       "en": "You’ve signed out of this browser.",
       "hu": "Kijelentkeztél ebből a böngészőből."

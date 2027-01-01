@@ -244,11 +244,6 @@ const sorted_ideas = computed(() => {
         </article>
       </div>
       <p v-if="!entries_loading && !entries_error && sorted_ideas.length === 0">{{ text('home_no_feedback', 'There is no feedback to display yet.') }}</p>
-
-      <div class="home-pagination">
-        <button class="btn btn-secondary" disabled>{{ text('home_previous', 'Previous') }}</button>
-        <button class="btn btn-secondary" disabled>{{ text('home_next', 'Next') }}</button>
-      </div>
     </section>
   </main>
 </template>

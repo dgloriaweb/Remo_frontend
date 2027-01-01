@@ -8,7 +8,7 @@ phpmyadmin url: http://localhost/phpmyadmin/
 
 ## Frontend endpoints
 
-Vite reads public defaults from **.env.example**. Override individual settings in **.env.local** or the deployment environment. Restart Vite or rebuild after changes. Keep secrets out of **VITE_*** variables. Paths containing **{id}** use the selected record's ID.
+Vite reads public defaults from **.env.example**. Override individual settings in **.env.local** or the deployment environment. Restart Vite or rebuild after changes. Keep secrets out of **VITE\_\*** variables. Paths containing **{id}** use the selected record's ID.
 
 The password reset form uses Laravel's same-origin web routes. Vite proxies them during development. In production, route those paths to Laravel before the SPA fallback. Laravel's **FRONTEND_URL** and reset link path must match the deployed frontend.
 
@@ -34,18 +34,19 @@ The password reset form uses Laravel's same-origin web routes. Vite proxies them
 
 ## New deployment pre-flight test
 
-- [ ] Backend .env DB_DATABASE name changed
-- [ ] Frontend .env VITE_API_BASE_URL name changed
-- [ ] Backend **.env** setting **FRONTEND_APP_REDIRECT** points to the correct application for local testing.
-- [ ] Backend CORS configuration allows the frontend origin. CORS_ALLOWED_ORIGINS url is added
-- [ ] The backend configuration cache has been cleared after **.env** changes.
-- [ ] All migrations have run on the new database.
-- [ ] The new database has been seeded.
-- [ ] The home website url has been added as new application. Keep the first for debug
-- [ ] Frontend **application-context** identifies the correct application.
-- [ ] The database contains all required data, and all Fetch/XHR requests succeed.
-- [ ] The welcome page loads with all required data.
-- [ ] The initial admin (**user_id = 1**) is set up before new users register.
+- Backend .env DB_DATABASE name changed
+- Frontend .env VITE_API_BASE_URL name changed
+- Backend **.env** setting **FRONTEND_APP_REDIRECT** points to the correct application for local testing.
+- Backend CORS configuration allows the frontend origin. CORS_ALLOWED_ORIGINS url is added
+- The backend configuration cache has been cleared after **.env** changes.
+- All migrations have run on the new database.
+- The new database has been seeded.
+- The home website url has been added as new application. Keep the first for debug
+- Frontend **application-context** identifies the correct application.
+- The database contains all required data, and all Fetch/XHR requests succeed.
+- The welcome page loads with all required data.
+- The initial admin (**user_id = 1**) is set up before new users register.
+- User can register
 
 ## TODO
 
@@ -75,7 +76,7 @@ The password reset form uses Laravel's same-origin web routes. Vite proxies them
 - [x] Centralise the chosen pastel palette, button hover colours and flash message colours in CSS variables.
 - [ ] Admin → Manage users — Implement the Disable action and connect it to an admin-only API endpoint. Keep account status independent of login lockouts.
 - [ ] Admin->User events log list all app user events, registration, login, etc.
-- [ ]  Hide login link if user is logged in
+- [ ] Hide login link if user is logged in
 - [ ] Check discussion and vote dependencies against the live database. - check how this works
 - [ ] Ensure application-specific filtering and membership validation.
 - [ ] Review frontend integration, author names and vote counts.
@@ -104,6 +105,7 @@ The password reset form uses Laravel's same-origin web routes. Vite proxies them
 - [ ] Title should be the title of the application
 
 #### User management
+
 - [ ] Add admin privileges and setup access control
 - [ ] Monitor any user changes
 - [ ] Add username to register
@@ -115,7 +117,6 @@ The password reset form uses Laravel's same-origin web routes. Vite proxies them
 - [ ] Write the code to edit username
 - [ ] Edit on live UPDATE **users** SET **name** = 'Márk Nagy' WHERE **users**.**id** = 3;
 - [ ] Reset password lock to 5 after testing with 2
-
 
 #### Upload translation file validations
 
@@ -134,5 +135,5 @@ Add hozza a ticketekhez:
 Folyatats holnap a lock out assistance endpoint backend elkeszitesevel
 
 ## Dashboard
-- [ ]  HELP page count
 
+- [ ] HELP page count

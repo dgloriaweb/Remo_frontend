@@ -308,9 +308,9 @@ watch(allowed, permitted => {
         </table>
       </div>
       <nav v-if="users.state.last > 1" aria-label="Users pages">
-        <button class="name" :disabled="users.state.page <= 1" @click="loadUsers(users.state.page - 1)">Previous</button>
+        <button v-if="users.state.page > 1" class="name" @click="loadUsers(users.state.page - 1)">Previous</button>
         Page {{ users.state.page }} of {{ users.state.last }}
-        <button class="name" :disabled="users.state.page >= users.state.last" @click="loadUsers(users.state.page + 1)">Next</button>
+        <button v-if="users.state.page < users.state.last" class="name" @click="loadUsers(users.state.page + 1)">Next</button>
       </nav>
     </section>
 
@@ -352,9 +352,9 @@ watch(allowed, permitted => {
         </table>
       </div>
       <nav v-if="events.state.last > 1" aria-label="Events pages">
-        <button class="name" :disabled="events.state.page <= 1" @click="loadEvents(events.state.page - 1)">Previous</button>
+        <button v-if="events.state.page > 1" class="name" @click="loadEvents(events.state.page - 1)">Previous</button>
         Page {{ events.state.page }} of {{ events.state.last }}
-        <button class="name" :disabled="events.state.page >= events.state.last" @click="loadEvents(events.state.page + 1)">Next</button>
+        <button v-if="events.state.page < events.state.last" class="name" @click="loadEvents(events.state.page + 1)">Next</button>
       </nav>
     </section>
     <ConfirmModal ref="confirmation" />

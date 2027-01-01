@@ -30,7 +30,7 @@ export const router = createRouter({
 
 router.beforeEach(async (to) => {
   const auth_store = useAuthStore()
-  if (to.name === 'login' && auth_store.user && auth_store.token) {
+  if ((to.name === 'login' || to.name === 'register') && auth_store.user && auth_store.token) {
     return { name: 'home' }
   }
   if (to.meta.requires_auth && !(auth_store.user && auth_store.token)) {
