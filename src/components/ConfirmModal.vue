@@ -1,6 +1,7 @@
 <script setup>
 import { onBeforeUnmount, ref, useId, watch } from 'vue'
 import { interface_language, translate } from '../lib/translations.js'
+import WarningIcon from './WarningIcon.vue'
 
 const id = useId()
 const dialog = ref(null)
@@ -27,17 +28,11 @@ defineExpose({ confirm })
   <dialog v-if="prompt" ref="dialog" class="confirm-modal" :data-type="prompt.type" :aria-labelledby="id"
     :aria-describedby="id + '-message'" @close="finish($event.target.returnValue === 'confirm')">
     <h2 :id="id">
-      <svg v-if="prompt.type" viewBox="0 0 24 24" role="img">
-        <template v-if="prompt.type === 'warning'">
-          <title>{{ translate('modal_warning', 'Warning', interface_language) }}</title>
-          <path d="M12 2 23 21H1Z" fill="currentColor" />
-          <path d="M12 9v5m0 3v.25" class="warning-mark" />
-        </template>
-        <template v-else>
-          <title>{{ prompt.type === 'success' ? translate('modal_success', 'Success', interface_language) : translate('modal_error', 'Error', interface_language) }}</title>
-          <circle cx="12" cy="12" r="10" />
-          <path :d="prompt.type === 'success' ? 'M7 12l3 3 7-7' : 'M8 8l8 8M16 8l-8 8'" />
-        </template>
+      <WarningIcon v-if="prompt.type === 'warning'" />
+      <svg v-else-if="prompt.type" viewBox="0 0 24 24" role="img">
+        <title>{{ prompt.type === 'success' ? translate('modal_success', 'Success', interface_language) : translate('modal_error', 'Error', interface_language) }}</title>
+        <circle cx="12" cy="12" r="10" />
+        <path :d="prompt.type === 'success' ? 'M7 12l3 3 7-7' : 'M8 8l8 8M16 8l-8 8'" />
       </svg>
       {{ prompt.title }}
     </h2>

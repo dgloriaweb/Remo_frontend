@@ -83,6 +83,8 @@
       "en": "They will be able to manage users and review login activity.",
       "hu": "A felhasználó kezelheti a felhasználói fiókokat és áttekintheti a bejelentkezési előzményeket."
     },
+    "modal_delete": { "en": "Delete", "hu": "Törlés" },
+    "modal_deleting": { "en": "Deleting…", "hu": "Törlés…" },
     "modal_cancel": {
       "en": "Cancel",
       "hu": "Mégsem"
@@ -169,6 +171,39 @@
       "en": "Could not unlock the user. Please try again.",
       "hu": "Nem sikerült feloldani a zárolást. Kérjük, próbálja újra."
     },
+    "my_content_you": { "en": "You", "hu": "Te" },
+    "my_content_category": { "en": "Category", "hu": "Kategória" },
+    "my_content_status": { "en": "Status", "hu": "Státusz" },
+    "my_content_date": { "en": "Submitted", "hu": "Beküldve" },
+    "my_content_actions": { "en": "Actions", "hu": "Műveletek" },
+    "my_content_edit": { "en": "Edit", "hu": "Szerkesztés" },
+    "entry_edit_title": { "en": "Edit feedback", "hu": "Visszajelzés szerkesztése" },
+    "entry_edit_success": { "en": "Description saved.", "hu": "A leírást elmentettük." },
+    "entry_edit_error": {
+      "en": "Could not save the description. Please try again.",
+      "hu": "Nem sikerült menteni a leírást. Kérjük, próbáld újra."
+    },
+    "entry_delete_title": { "en": "Delete feedback?", "hu": "Törlöd a visszajelzést?" },
+    "entry_delete_limit": {
+      "en": "Too many attempts. Please try again later.",
+      "hu": "Túl sok próbálkozás. Kérjük, próbáld újra később."
+    },
+    "entry_delete_fatal": {
+      "en": "We couldn’t confirm the deletion. Refresh My Content before trying again.",
+      "hu": "Nem sikerült megerősíteni a törlést. Mielőtt újra próbálkozol, frissítsd a Saját tartalmaim oldalt."
+    },
+    "entry_delete_warning": {
+      "en": "This feedback can’t be deleted.",
+      "hu": "Ez a visszajelzés nem törölhető."
+    },
+    "entry_delete_success": {
+      "en": "Feedback marked as rejected.",
+      "hu": "A visszajelzés elutasított státuszt kapott."
+    },
+    "my_content": {
+      "en": "My Content",
+      "hu": "Saját tartalmaim"
+    },
     "entries_page_heading": {
       "en": "Ideas and suggestions",
       "hu": "Ötletek és javaslatok"
@@ -184,6 +219,118 @@
     "new_feedback": {
       "en": "New feedback",
       "hu": "Új visszajelzés"
+    },
+    "entry_validation_title": {
+      "en": "Check your entries",
+      "hu": "Ellenőrizd a megadott adatokat"
+    },
+    "entry_server_title": {
+      "en": "Server error",
+      "hu": "Szerverhiba"
+    },
+    "entry_error_title": {
+      "en": "Could not save feedback",
+      "hu": "Nem sikerült menteni"
+    },
+    "entry_validation_description": {
+      "en": "Please check the form and try again.",
+      "hu": "A beküldött adatok ellenőrzése nem sikerült."
+    },
+    "entry_server_description": {
+      "en": "A server error occurred while saving. Please try again later.",
+      "hu": "Szerverhiba történt a mentés közben. Próbáld újra később."
+    },
+    "entry_error_description": {
+      "en": "We couldn’t save your feedback. Check the form and try again.",
+      "hu": "A visszajelzést nem sikerült elmenteni. Ellenőrizd az adatokat, majd próbáld újra."
+    },
+    "entry_type": {
+      "en": "Type",
+      "hu": "Típus"
+    },
+    "entry_recipient": {
+      "en": "Who is this for?",
+      "hu": "Kinek szól?"
+    },
+    "entry_title": {
+      "en": "Title",
+      "hu": "Cím"
+    },
+    "entry_teacher_name": {
+      "en": "Teacher’s name",
+      "hu": "Tanár neve"
+    },
+    "entry_instrument": {
+      "en": "Instrument",
+      "hu": "Hangszer"
+    },
+    "entry_description": {
+      "en": "Description",
+      "hu": "Leírás"
+    },
+    "entry_success": {
+      "en": "Feedback submitted.",
+      "hu": "Sikeres beküldés."
+    },
+    "entry_back_to_requests": {
+      "en": "Back to requests",
+      "hu": "Vissza a kérésekhez"
+    },
+    "entry_type_bug": {
+      "en": "Bug",
+      "hu": "Hiba"
+    },
+    "entry_type_feature_request": {
+      "en": "Feature request",
+      "hu": "Funkcióigény"
+    },
+    "entry_type_suggestion": {
+      "en": "Suggestion",
+      "hu": "Javaslat"
+    },
+    "entry_type_appreciation": {
+      "en": "Appreciation",
+      "hu": "Köszönet"
+    },
+    "entry_teacher_hint": {
+      "en": "You can also fill in these optional teacher details.",
+      "hu": "Ha az oktató a címzett, ezeket a mezőket is kitöltheted."
+    },
+    "entry_teacher_note": {
+      "en": "Teacher details appear when you select Teacher as the recipient.",
+      "hu": "A tanár adatait akkor adhatod meg, ha az oktató a címzett."
+    },
+    "entry_manual": {
+      "en": "Enter manually",
+      "hu": "Kézzel kitöltve"
+    },
+    "entry_saving": {
+      "en": "Saving…",
+      "hu": "Mentés…"
+    },
+    "entry_save": {
+      "en": "Save",
+      "hu": "Mentés"
+    },
+    "entry_category_devs": {
+      "en": "Developers",
+      "hu": "Fejlesztők"
+    },
+    "entry_category_management": {
+      "en": "Management",
+      "hu": "Vezetőség"
+    },
+    "entry_category_teacher": {
+      "en": "Teacher",
+      "hu": "Oktató"
+    },
+    "modal_error_description": {
+      "en": "The operation failed.",
+      "hu": "A műveletet nem sikerült végrehajtani."
+    },
+    "categories_error": {
+      "en": "Could not load categories.",
+      "hu": "Nem sikerült betölteni a kategóriákat."
     },
     "home_login_prompt": {
       "en": "Please sign in to submit an idea",
@@ -221,6 +368,10 @@
       "en": "Status:",
       "hu": "Státusz:"
     },
+    "home_filter_active": {
+      "en": "Active",
+      "hu": "Aktív"
+    },
     "home_filter_all": {
       "en": "All",
       "hu": "Mind"
@@ -233,6 +384,7 @@
       "en": "Type:",
       "hu": "Típus:"
     },
+    "home_anonymous": { "en": "Anonymous", "hu": "Névtelen" },
     "home_submitted_by": {
       "en": "Submitted by:",
       "hu": "Beküldte:"

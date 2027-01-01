@@ -5,6 +5,7 @@ import HomeView from '../views/HomeView.vue'
 import PasswordResetView from '../views/PasswordResetView.vue'
 import LoginView from '../views/LoginView.vue'
 import EditUsernameView from '../views/EditUsernameView.vue'
+import MyContentView from '../views/MyContentView.vue'
 import RegisterView from '../views/RegisterView.vue'
 import AddEntryView from '../views/AddEntryView.vue'
 import UsersView from '../views/UsersView.vue'
@@ -16,6 +17,7 @@ export const router = createRouter({
   routes: [
     { path: '/', name: 'home', component: DashboardView },
     { path: '/feature-requests', name: 'feature-requests', component: HomeView },
+    { path: '/my-content', name: 'my-content', component: MyContentView, meta: { requires_auth: true } },
     { path: import.meta.env.VITE_PASSWORD_RESET_PAGE, name: 'forgot_password', component: PasswordResetView },
     { path: import.meta.env.VITE_PASSWORD_RESET_PAGE + '/:token', name: 'reset_password', component: PasswordResetView },
     { path: '/login', name: 'login', component: LoginView },

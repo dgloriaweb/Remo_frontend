@@ -58,8 +58,15 @@ async function unlock(user, attempt) {
   }
 }
 
+function adminRole(user) {
+  if (user.memberships?.some(m => Number(m.user_group_id) === 1 && m.group === 'superuser')) {
+    return 'Superuser'
+  }
+  return user.is_admin || user.id === auth.user?.id ? 'Admin' : null
+}
+
 async function addAdmin(user) {
-  if (promoting.value || !allowed.value || user.is_admin || user.id === auth.user?.id) return
+  if (promoting.value || !allowed.value || adminRole(user)) return
   const confirmed = await confirmation.value.confirm({
     title: text('users_promote_title', 'Add to admins'),
     message: text('users_promote_confirm', 'Give {user} administrator access?')
@@ -279,7 +286,7 @@ watch(allowed, permitted => {
                   </div>
                 </td>
                 <td class="admin-action">
-                  <span v-if="user.is_admin || user.id === auth.user?.id">Admin</span>
+                  <span v-if="adminRole(user)">{{ adminRole(user) }}</span>
                   <button v-else type="button" class="cap" title="Add to admins"
                     :aria-label="`Add ${user.email} to admins`"
                     :disabled="promoting !== null || account_status !== 'Enabled' || !!attempt?.locked_at"
@@ -368,185 +375,3 @@ watch(allowed, permitted => {
   </main>
 </template>
 
-<style scoped>
-.json-dialog {
-  width: min(80vw, 720px);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--bg);
-  color: var(--text-h);
-}
-.json-dialog pre {
-  max-height: 60vh;
-  overflow: auto;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-.manage-users {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
-  text-align: left;
-}
-section {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.heading, nav {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-nav {
-  justify-content: center;
-  margin-top: 6px;
-}
-.name:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-h2 {
-  margin: 0 0 6px;
-}
-.table-scroll {
-  overflow: auto;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-}
-@media (min-width: 701px) and (min-height: 560px) {
-  .manage-users:has(#user-events) {
-    grid-template-rows: fit-content(45%) minmax(0, 1fr);
-  }
-  section {
-    min-height: 0;
-  }
-  .heading, h2, nav {
-    flex-shrink: 0;
-  }
-}
-@media (max-width: 700px), (max-height: 559px) {
-  .table-scroll {
-    max-height: max(175px, 45dvh);
-  }
-}
-table {
-  width: 100%;
-  border-spacing: 0;
-  white-space: nowrap;
-  font-size: 15px;
-  line-height: 1.5;
-}
-th, td {
-  padding: 6px 14px;
-}
-th {
-  position: sticky;
-  top: 0;
-  background: var(--table-heading-bg);
-  color: var(--text-h);
-  font-weight: 600;
-}
-td {
-  border-top: 1px solid var(--border);
-}
-.selected {
-  background: var(--selected-bg);
-  box-shadow: inset 3px 0 var(--accent);
-}
-button:where(:not(.btn)) {
-  background: none;
-  border: none;
-  font: inherit;
-  padding: 0;
-}
-.name {
-  font-weight: 600;
-  color: var(--text-h);
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-color: var(--accent-border);
-}
-.name:hover {
-  text-decoration-color: var(--accent);
-}
-.status {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-}
-.status::before {
-  content: '';
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: currentColor;
-}
-.status[data-status="Enabled"]::before {
-  background: var(--status-success);
-}
-.status[data-status="Disabled"] {
-  font-weight: bold;
-}
-.status[data-status="Disabled"]::before {
-  background: var(--status-error);
-}
-.status[data-status="Locked"]::before {
-  background: var(--status-warning);
-}
-.actions {
-  display: flex;
-  gap: 10px;
-}
-.actions button {
-  display: grid;
-  justify-items: center;
-  line-height: 1.25;
-  font-size: 0.875em;
-  cursor: not-allowed;
-}
-.btn .svg-inline--fa { margin-inline-end: 0.5em; }
-.actions button:not(.prominent) svg { opacity: 0.55; }
-.actions .prominent {
-  color: var(--text-h);
-  font-weight: bold;
-}
-.admin-action {
-  text-align: center;
-}
-.cap {
-  display: inline-grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  color: var(--accent);
-  border-radius: 6px;
-  cursor: pointer;
-}
-.cap:hover:enabled {
-  background: var(--menu-hover);
-}
-.cap:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-.cap svg {
-  width: 19px;
-  height: 19px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linejoin: round;
-}
-.details, .origin {
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-#user-events th, #user-events td {
-  padding-inline: 10px;
-}
-#user-events td:nth-child(2) {
-  white-space: normal;
-}
-</style>

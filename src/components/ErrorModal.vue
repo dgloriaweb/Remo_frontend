@@ -1,12 +1,14 @@
 <script setup>
+import { interface_language, translate } from '../lib/translations.js'
 import { ref, watch } from 'vue'
 
+const text = (key, fallback) => translate(key, fallback, interface_language.value)
 const props = defineProps({
   open: { type: Boolean, default: false },
   kind: { type: String, default: 'generic' },
-  title: { type: String, default: 'Hiba történt' },
+  title: { type: String, default: '' },
   icon: { type: String, default: '⚠️' },
-  description: { type: String, default: 'A műveletet nem sikerült végrehajtani.' },
+  description: { type: String, default: '' },
   details: { type: String, default: '' },
 })
 
@@ -24,13 +26,13 @@ function close() {
 
 <template>
   <div v-if="open" class="error-modal-backdrop" @click.self="close">
-    <section class="error-modal" :class="`error-modal--${kind}`" role="dialog" aria-modal="true" :aria-label="title">
-      <button class="error-modal-close" type="button" aria-label="Bezárás" @click="close">×</button>
+    <section class="error-modal" :class="`error-modal--${kind}`" role="dialog" aria-modal="true" :aria-label="title || text('modal_error', 'Error')">
+      <button class="error-modal-close" type="button" :aria-label="text('close', 'Close')" @click="close">×</button>
       <div class="error-modal-heading">
         <span class="error-modal-icon" aria-hidden="true">{{ icon }}</span>
-        <h2>{{ title }}</h2>
+        <h2>{{ title || text('modal_error', 'Error') }}</h2>
       </div>
-      <p class="error-modal-description">{{ description }}</p>
+      <p class="error-modal-description">{{ description || text('modal_error_description', 'The operation failed.') }}</p>
       <button
         v-if="details"
         class="error-modal-more"
@@ -38,7 +40,7 @@ function close() {
         :aria-expanded="show_details"
         @click="show_details = !show_details"
       >
-        {{ show_details ? 'Bezárás' : 'További részletek…' }}
+        {{ show_details ? text('close', 'Close') : text('modal_read_more', 'Read more…') }}
       </button>
       <pre v-if="show_details" class="error-modal-details text-error">{{ details }}</pre>
     </section>

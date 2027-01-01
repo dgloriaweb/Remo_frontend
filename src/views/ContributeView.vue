@@ -96,18 +96,3 @@ async function upload_translation() {
   </main>
 </template>
 
-<style scoped>
-.language-select {
-  width: min(100%, 18rem);
-}
-
-.translation-preview {
-  max-height: 24rem;
-  overflow: auto;
-  padding: 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-</style>

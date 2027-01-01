@@ -1,10 +1,12 @@
 import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { parseEnv } from 'node:util'
 import vue from '@vitejs/plugin-vue'
-import { defineConfig, loadEnv } from 'vite'
+import { defineConfig, loadEnv, normalizePath } from 'vite'
 
 export default defineConfig(({ mode }) => {
-  const defaults = parseEnv(readFileSync(new URL('./.env.example', import.meta.url), 'utf8'))
+  const defaultsPath = fileURLToPath(new URL('./.env.example', import.meta.url))
+  const defaults = parseEnv(readFileSync(defaultsPath, 'utf8'))
   const env = { ...defaults, ...loadEnv(mode, process.cwd(), '') }
   const port = Number(env.DEV_PORT)
   const target = env.VITE_DEV_PROXY_TARGET
@@ -39,7 +41,16 @@ export default defineConfig(({ mode }) => {
   }
 
   return {
-    plugins: [vue()],
+    plugins: [
+      vue(),
+      {
+        name: 'watch-env-defaults',
+        apply: 'serve',
+        configResolved(config) {
+          config.configFileDependencies.push(normalizePath(defaultsPath))
+        },
+      },
+    ],
     cacheDir: 'node_modules/.vite-remo',
     define: Object.fromEntries(Object.keys(defaults)
       .filter(key => key.startsWith('VITE_'))

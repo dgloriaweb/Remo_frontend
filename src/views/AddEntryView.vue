@@ -5,10 +5,13 @@ import { useApplicationStore } from '../stores/application.js'
 import { api_http } from '../lib/http.js'
 import ErrorModal from '../components/ErrorModal.vue'
 import { handleHttpError } from '../lib/errorHandler.js'
+import { showFlash } from '../lib/flash.js'
+import { interface_language, translate } from '../lib/translations.js'
 import { migrateSessionStorageKey } from '../lib/storage.js'
 
 import { useCategories } from '../composables/useCategories.js'
 
+const text = (key, fallback) => translate(key, fallback, interface_language.value)
 const default_status_id = 0
 const { categories, categories_error } = useCategories()
 const auth_store = useAuthStore()
@@ -35,14 +38,14 @@ const unmapped_validation_errors = computed(() => {
 })
 
 const submit_error_title = computed(() => {
-  if (submit_error_kind.value === 'validation') return 'Ellenőrizd a megadott adatokat'
-  if (submit_error_kind.value === 'server') return 'Szerverhiba'
-  return 'Nem sikerült menteni'
+  if (submit_error_kind.value === 'validation') return text('entry_validation_title', 'Check your entries')
+  if (submit_error_kind.value === 'server') return text('entry_server_title', 'Server error')
+  return text('entry_error_title', 'Could not save feedback')
 })
 const submit_error_description = computed(() => {
-  if (submit_error_kind.value === 'validation') return 'A beküldött adatok ellenőrzése nem sikerült.'
-  if (submit_error_kind.value === 'server') return 'Szerverhiba történt a mentés közben. Próbáld újra később.'
-  return 'A visszajelzést nem sikerült elmenteni. Ellenőrizd az adatokat, majd próbáld újra.'
+  if (submit_error_kind.value === 'validation') return text('entry_validation_description', 'Please check the form and try again.')
+  if (submit_error_kind.value === 'server') return text('entry_server_description', 'A server error occurred while saving. Please try again later.')
+  return text('entry_error_description', 'We couldn’t save your feedback. Check the form and try again.')
 })
 
 const empty_form = () => ({
@@ -117,6 +120,7 @@ async function on_submit() {
       },
     })
     submit_success.value = true
+    showFlash('success', text('entry_success', 'Feedback submitted.'))
     form.value = empty_form()
     sessionStorage.removeItem(draft_key)
   } catch (error) {
@@ -137,7 +141,7 @@ async function on_submit() {
 
 <template>
   <main class="page">
-    <h1>Új visszajelzés</h1>
+    <h1>{{ text('new_feedback', 'New feedback') }}</h1>
     <ErrorModal
       v-model:open="error_modal_open"
       :kind="submit_error_kind"
@@ -151,72 +155,74 @@ async function on_submit() {
       <div class="entry-form-grid">
         <section class="entry-col-left">
           <label class="form-field">
-            <span>Típus</span>
+            <span>{{ text('entry_type', 'Type') }}</span>
             <p v-if="field_error('type')" id="entry-type-error" class="field-error" role="alert">{{ field_error('type') }}</p>
             <select class="form-control form-control-full" v-model="form.type" :aria-invalid="Boolean(field_error('type'))" :aria-describedby="field_error('type') ? 'entry-type-error' : undefined">
-              <option value="bug">bug</option>
-              <option value="feature_request">feature_request</option>
-              <option value="suggestion">suggestion</option>
-              <option value="appreciation">appreciation</option>
+              <option value="bug">{{ text('entry_type_bug', 'Bug') }}</option>
+              <option value="feature_request">{{ text('entry_type_feature_request', 'Feature request') }}</option>
+              <option value="suggestion">{{ text('entry_type_suggestion', 'Suggestion') }}</option>
+              <option value="appreciation">{{ text('entry_type_appreciation', 'Appreciation') }}</option>
             </select>
           </label>
 
           <label class="form-field">
-            <span>Kinek szól?</span>
+            <span>{{ text('entry_recipient', 'Who is this for?') }}</span>
             <p v-if="categories_error" class="field-error" role="alert">{{ categories_error }}</p>
             <p v-if="field_error('category_id')" id="entry-category-error" class="field-error" role="alert">{{ field_error('category_id') }}</p>
             <select class="form-control form-control-full" v-model.number="form.category_id" :aria-invalid="Boolean(field_error('category_id'))" :aria-describedby="field_error('category_id') ? 'entry-category-error' : undefined">
               <option v-for="cat in categories" :key="cat.category_id" :value="cat.category_id">
-                {{ cat.name }}
+                {{ text(`entry_category_${cat.code}`, cat.name) }}
               </option>
             </select>
           </label>
 
           <label class="form-field">
-            <span>Cím</span>
+            <span>{{ text('entry_title', 'Title') }}</span>
             <p v-if="field_error('title')" id="entry-title-error" class="field-error" role="alert">{{ field_error('title') }}</p>
             <input class="form-control form-control-full" v-model="form.title" :aria-invalid="Boolean(field_error('title'))" :aria-describedby="field_error('title') ? 'entry-title-error' : undefined" />
           </label>
 
           <div v-if="is_teacher_feedback" class="entry-grid2">
-            <p class="hint entry-teacher-hint">Ha az Oktató a címzett, ezeket a mezőket is kitöltheted.</p>
+            <p class="hint entry-teacher-hint">{{ text('entry_teacher_hint', 'You can also fill in these optional teacher details.') }}</p>
             <label class="form-field">
-              <span>Tanár neve</span>
+              <span>{{ text('entry_teacher_name', 'Teacher’s name') }}</span>
               <p v-if="field_error('teacher_name')" id="entry-teacher-name-error" class="field-error" role="alert">{{ field_error('teacher_name') }}</p>
               <input
                 class="form-control form-control-full"
                 v-model="form.teacher_name"
                 :aria-invalid="Boolean(field_error('teacher_name'))"
                 :aria-describedby="field_error('teacher_name') ? 'entry-teacher-name-error' : undefined"
-                placeholder="kézzel kitöltve"
+                :placeholder="text('entry_manual', 'Enter manually')"
               />
             </label>
             <label class="form-field">
-              <span>Hangszer</span>
+              <span>{{ text('entry_instrument', 'Instrument') }}</span>
               <p v-if="field_error('teacher_instrument')" id="entry-teacher-instrument-error" class="field-error" role="alert">{{ field_error('teacher_instrument') }}</p>
               <input
                 class="form-control form-control-full"
                 v-model="form.teacher_instrument"
                 :aria-invalid="Boolean(field_error('teacher_instrument'))"
                 :aria-describedby="field_error('teacher_instrument') ? 'entry-teacher-instrument-error' : undefined"
-                placeholder="kézzel kitöltve"
+                :placeholder="text('entry_manual', 'Enter manually')"
               />
             </label>
           </div>
           <div v-else class="hint">
-            A tanár mezők csak akkor jelennek meg, ha a címzett: <strong>Oktató</strong>.
+            {{ text('entry_teacher_note', 'Teacher details appear when you select Teacher as the recipient.') }}
           </div>
 
           <p v-if="unmapped_validation_errors" class="field-error" role="alert">{{ unmapped_validation_errors }}</p>
           <button class="btn btn-primary" type="submit" :disabled="is_submitting || !auth_store.token">
-            {{ is_submitting ? 'Mentés…' : 'Mentés' }}
+            {{ is_submitting ? text('entry_saving', 'Saving…') : text('entry_save', 'Save') }}
           </button>
-          <p v-if="submit_success" class="text-success" role="status">Sikeres beküldés.</p>
+          <RouterLink v-if="submit_success" class="btn btn-secondary" to="/feature-requests">
+            {{ text('entry_back_to_requests', 'Back to requests') }}
+          </RouterLink>
         </section>
 
         <section class="entry-col-right">
           <label class="form-field entry-description-field">
-            <span>Leírás</span>
+            <span>{{ text('entry_description', 'Description') }}</span>
             <p v-if="field_error('description')" id="entry-description-error" class="field-error" role="alert">{{ field_error('description') }}</p>
             <textarea
               class="form-control form-control-full form-textarea entry-description-textarea"

@@ -108,6 +108,9 @@ async function on_logout() {
           <nav class="side-menu-nav">
             <RouterLink class="side-menu-link" to="/" @click="close_mobile_menu">Home</RouterLink>
             <RouterLink class="side-menu-link" to="/feature-requests" @click="close_mobile_menu">Feature requests</RouterLink>
+            <RouterLink v-if="is_logged_in" class="side-menu-link" to="/my-content" @click="close_mobile_menu">
+              {{ translate('my_content', 'My Content', interface_language) }}
+            </RouterLink>
             <details>
               <summary class="side-menu-link">User</summary>
               <div class="side-menu-submenu">
