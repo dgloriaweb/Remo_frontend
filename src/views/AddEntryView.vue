@@ -108,7 +108,7 @@ async function on_submit() {
   submit_success.value = false
 
   try {
-    const application_id = await application_store.loadApplicationContext()
+    const { application_id } = application_store
     await api_http.post(import.meta.env.VITE_ENTRIES_PATH, payload_preview.value, {
       params: { application_id },
       headers: {

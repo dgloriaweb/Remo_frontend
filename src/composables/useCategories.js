@@ -9,7 +9,7 @@ export function useCategories() {
 
   onMounted(async () => {
     try {
-      const application_id = await application_store.loadApplicationContext()
+      const { application_id } = application_store
       const response = await api_http.get(import.meta.env.VITE_CATEGORIES_PATH, {
         params: { application_id },
       })
@@ -18,7 +18,7 @@ export function useCategories() {
         throw new Error('Unexpected categories response')
       }
     } catch (error) {
-      categories_error.value = error.response?.data?.message || application_store.application_context_error || 'Could not load categories.'
+      categories_error.value = error.response?.data?.message || 'Could not load categories.'
     }
   })
 

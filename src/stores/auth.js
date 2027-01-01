@@ -1,12 +1,13 @@
 import { defineStore } from 'pinia'
 import { auth_http } from '../lib/http.js'
+import { api_error_state } from '../lib/errorHandler.js'
+import { showGatewayError } from '../lib/flash.js'
+import { interface_language, translate } from '../lib/translations.js'
 import { useApplicationStore } from './application.js'
-import { migrateSessionStorageKey } from '../lib/storage.js'
+import { migrateSessionStorageKey, session_token_key, session_user_key } from '../lib/storage.js'
 
 const login_path = import.meta.env.VITE_AUTH_LOGIN_PATH
 const register_path = import.meta.env.VITE_AUTH_REGISTER_PATH
-const session_token_key = 'application.auth.token'
-const session_user_key = 'application.auth.user'
 
 migrateSessionStorageKey(session_token_key, ['feedback.auth.token'])
 migrateSessionStorageKey(session_user_key, ['feedback.auth.user'])
@@ -32,6 +33,15 @@ export const useAuthStore = defineStore('auth', {
     can_manage_users: false,
   }),
   actions: {
+    clearSession() {
+      this.user = null
+      this.token = null
+      this.can_manage_users = false
+      this.last_error = null
+      sessionStorage.removeItem(session_token_key)
+      sessionStorage.removeItem(session_user_key)
+    },
+
     async checkAdminAccess() {
       const token = this.token
       if (!token || !this.user) {
@@ -44,8 +54,18 @@ export const useAuthStore = defineStore('auth', {
           headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
         })
         allowed = data?.success === true && data?.is_admin === true
-      } catch {
-        // Keep admin navigation hidden if permission cannot be confirmed.
+      } catch (error) {
+        if (token !== this.token) return false
+        if (error.response?.status === 502) {
+          this.clearSession()
+          api_error_state.redirect_to_login = true
+          showGatewayError(translate(
+            'admin_access_unavailable',
+            'Access check failed (502). You’ve been signed out. Please try again later.',
+            interface_language.value,
+          ))
+          return false
+        }
       }
       if (token !== this.token) return false
       this.can_manage_users = allowed
@@ -91,7 +111,7 @@ export const useAuthStore = defineStore('auth', {
       this.is_loading = true
       this.last_error = null
       try {
-        const application_id = await useApplicationStore().loadApplicationContext()
+        const { application_id } = useApplicationStore()
         const response = await auth_http.post(
           register_path,
           { name, email, password, password_confirmation, application_id },
@@ -159,9 +179,7 @@ export const useAuthStore = defineStore('auth', {
       } catch {
         // Clear the local session even if the server cannot revoke the token.
       } finally {
-        this.user = null
-        this.token = null
-        this.last_error = null
+        this.clearSession()
         localStorage.clear()
         sessionStorage.clear()
 

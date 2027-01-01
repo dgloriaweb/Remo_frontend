@@ -37,7 +37,7 @@ router.beforeEach(async (to) => {
     return { name: 'login', query: { redirect: to.fullPath } }
   }
   if (to.meta.requires_admin && !(await auth_store.checkAdminAccess())) {
-    return { name: 'home' }
+    return { name: auth_store.token ? 'home' : 'login' }
   }
 })
 

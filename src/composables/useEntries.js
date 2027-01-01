@@ -10,7 +10,7 @@ export function useEntries() {
 
   onMounted(async () => {
     try {
-      const application_id = await application_store.loadApplicationContext()
+      const { application_id } = application_store
       const response = await api_http.get(import.meta.env.VITE_ENTRIES_PATH, {
         params: { application_id },
       })

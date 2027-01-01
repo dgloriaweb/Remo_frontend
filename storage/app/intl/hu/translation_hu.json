@@ -85,11 +85,15 @@
     },
     "modal_cancel": {
       "en": "Cancel",
-      "hu": "Mégse"
+      "hu": "Mégsem"
     },
     "logout_success": {
       "en": "You’ve signed out of this browser.",
       "hu": "Kijelentkeztél ebből a böngészőből."
+    },
+    "admin_access_unavailable": {
+      "en": "Access check failed (502). You’ve been signed out. Please try again later.",
+      "hu": "A jogosultság ellenőrzése sikertelen (502). Kijelentkeztettünk. Kérjük, próbáld újra később."
     },
     "session_expired": {
       "en": "Session expired. Redirecting to sign in…",

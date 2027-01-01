@@ -34,14 +34,11 @@ onUnmounted(() => mobile_query.removeEventListener('change', on_viewport_change)
 
 watch(() => api_error_state.redirect_to_login, async (redirect) => {
   if (redirect) {
-    auth_store.user = null
-    auth_store.token = null
-    sessionStorage.removeItem('application.auth.token')
-    sessionStorage.removeItem('application.auth.user')
+    if (auth_store.user || auth_store.token) auth_store.clearSession()
     api_error_state.redirect_to_login = false
     await router.replace({ name: 'login' })
   }
-})
+}, { immediate: true })
 
 async function on_logout() {
   close_mobile_menu()

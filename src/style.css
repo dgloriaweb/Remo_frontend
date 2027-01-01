@@ -213,7 +213,7 @@ span.text-error, .field-error::before {
   overflow-wrap: anywhere;
   box-shadow: var(--shadow);
   @media (prefers-reduced-motion: no-preference) {
-    animation: flash-fade 1s linear 2s forwards;
+    animation: flash-fade 1s linear calc(var(--flash-duration) - 1s) forwards;
   }
 }
 @keyframes flash-fade {

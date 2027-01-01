@@ -1,7 +1,6 @@
 <script setup>
 import { computed, onScopeDispose, reactive, ref, watch } from 'vue'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faUserCheck, faUserSlash, faLock, faLockOpen } from '@fortawesome/free-solid-svg-icons'
+import UserIcon from '../components/UserIcon.js'
 import ConfirmModal from '../components/ConfirmModal.vue'
 import { showFlash } from '../lib/flash.js'
 import { api_http, pathWithId } from '../lib/http.js'
@@ -253,13 +252,13 @@ watch(allowed, permitted => {
               <td>
                 <template v-if="attempt?.locked_at">
                   <span v-if="!help">
-                    <FontAwesomeIcon :icon="faLock" size="sm" aria-hidden="true" />
+                    <UserIcon name="lock" size="sm" aria-hidden="true" />
                     {{ text('users_locked_since', 'Locked since') }} {{ attempt.locked_at }}
                   </span>
                   <div v-if="attempt.id">
                     <button type="button" class="btn btn-secondary" :disabled="unlocking !== null"
                       @click="unlock(user, attempt)">
-                      <FontAwesomeIcon :icon="faLockOpen" size="sm" aria-hidden="true" />
+                      <UserIcon name="unlock" size="sm" aria-hidden="true" />
                       {{ unlocking === attempt.id ? text('users_unlocking', 'Unlocking…') : text('users_unlock', 'Unlock') }}
                     </button>
                   </div>
@@ -270,11 +269,11 @@ watch(allowed, permitted => {
                 <td>
                   <div class="actions">
                     <button type="button" disabled :class="{ prominent: account_status === 'Enabled' }">
-                      <FontAwesomeIcon :icon="faUserSlash" aria-hidden="true" />
+                      <UserIcon name="disable" aria-hidden="true" />
                       {{ text('users_disable', 'Disable') }}
                     </button>
                     <button type="button" disabled :class="{ prominent: account_status === 'Disabled' }">
-                      <FontAwesomeIcon :icon="faUserCheck" aria-hidden="true" />
+                      <UserIcon name="enable" aria-hidden="true" />
                       {{ text('users_enable', 'Enable') }}
                     </button>
                   </div>

@@ -19,6 +19,15 @@ export default defineConfig(({ mode }) => {
       target,
       changeOrigin: true,
       configure(proxy) {
+        // Preserve the connection failure that Vite otherwise turns into an empty 502.
+        proxy.on('error', (error, request, response) => {
+          if (request.url !== env.VITE_API_BASE_URL + env.VITE_APPLICATION_CONTEXT_PATH ||
+              !response?.setHeader || response.headersSent) return
+          const code = error.code ?? error.errors?.[0]?.code
+          if (/^[A-Z0-9_]+$/.test(code)) {
+            response.setHeader('X-Vite-Proxy-Error', code)
+          }
+        })
         proxy.on('proxyReq', (proxy_request, request) => {
           if (!proxy_request.getHeader('origin') && request.headers.host) {
             const protocol = request.socket.encrypted ? 'https' : 'http'
@@ -31,6 +40,7 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [vue()],
+    cacheDir: 'node_modules/.vite-remo',
     define: Object.fromEntries(Object.keys(defaults)
       .filter(key => key.startsWith('VITE_'))
       .map(key => [`import.meta.env.${key}`, JSON.stringify(env[key])])),

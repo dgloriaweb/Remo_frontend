@@ -2,15 +2,15 @@
 
 App to collect and manage feedback, suggestions and bugs all in one place
 
-When running the frontend on localhost, the backend temporarily maps the local origin to the existing Zenélek Pulzus application. This mapping is hardcoded in the backend controller at `app/Http/Controllers/Api/ApplicationContextController.php` and should be changed there.
+When running the frontend on localhost, the backend temporarily maps the local origin to the existing Zenélek Pulzus application. This mapping is hardcoded in the backend controller at **app/Http/Controllers/Api/ApplicationContextController.php** and should be changed there.
 
 phpmyadmin url: http://localhost/phpmyadmin/
 
 ## Frontend endpoints
 
-Vite reads public defaults from `.env.example`. Override individual settings in `.env.local` or the deployment environment. Restart Vite or rebuild after changes. Keep secrets out of `VITE_*` variables. Paths containing `{id}` use the selected record's ID.
+Vite reads public defaults from **.env.example**. Override individual settings in **.env.local** or the deployment environment. Restart Vite or rebuild after changes. Keep secrets out of **VITE_*** variables. Paths containing **{id}** use the selected record's ID.
 
-The password reset form uses Laravel's same-origin web routes. Vite proxies them during development. In production, route those paths to Laravel before the SPA fallback. Laravel's `FRONTEND_URL` and reset link path must match the deployed frontend.
+The password reset form uses Laravel's same-origin web routes. Vite proxies them during development. In production, route those paths to Laravel before the SPA fallback. Laravel's **FRONTEND_URL** and reset link path must match the deployed frontend.
 
 ## Applications
 
@@ -32,9 +32,24 @@ The password reset form uses Laravel's same-origin web routes. Vite proxies them
 - Management can view compliments.
 - Users can view their own requests and their current statuses.
 
+## New deployment pre-flight test
+
+- [ ] Backend .env DB_DATABASE name changed
+- [ ] Frontend .env VITE_API_BASE_URL name changed
+- [ ] Backend **.env** setting **FRONTEND_APP_REDIRECT** points to the correct application for local testing.
+- [ ] Backend CORS configuration allows the frontend origin. CORS_ALLOWED_ORIGINS url is added
+- [ ] The backend configuration cache has been cleared after **.env** changes.
+- [ ] All migrations have run on the new database.
+- [ ] The new database has been seeded.
+- [ ] The home website url has been added as new application. Keep the first for debug
+- [ ] Frontend **application-context** identifies the correct application.
+- [ ] The database contains all required data, and all Fetch/XHR requests succeed.
+- [ ] The welcome page loads with all required data.
+- [ ] The initial admin (**user_id = 1**) is set up before new users register.
+
 ## TODO
 
-- [x] Basic member interface to add new items through `POST /api/entries`.
+- [x] Basic member interface to add new items through **POST /api/entries**.
 - [x] Create the feedback database tables and connect the current data to the backend.
 - [x] Add the API endpoints currently used by the frontend: category, status, user-group and entry lists, entry creation, and entry discussions.
 - [x] Replace JSON imports in frontend views with backend API calls.
@@ -43,10 +58,10 @@ The password reset form uses Laravel's same-origin web routes. Vite proxies them
 - [x] member connect to user
 - [x] member connect to application.
 - [x] Remove the submitter-group field from the new feedback form and request payload.
-- [x] Restrict `/add_entry` creation to users who are members of the current application.
+- [x] Restrict **/add_entry** creation to users who are members of the current application.
 - [x] Remove the now-redundant "A beküldéshez jelentkezz be" prompt from the new feedback form.
-- [x] Add `user_group_id` to `member` so each application membership can have its own user group.
-- [x] Remove `email` from the `member` table.
+- [x] Add **user_group_id** to **member** so each application membership can have its own user group.
+- [x] Remove **email** from the **member** table.
 - [x] Should have applicatons, not just one.
 - [x] Add user_group to user
 - [x] Add translation file saving endpoint on backend, set button on frontend to use it
@@ -66,7 +81,7 @@ The password reset form uses Laravel's same-origin web routes. Vite proxies them
 - [ ] Review frontend integration, author names and vote counts.
 - [ ] Separate the test data by application, create test data on app id =1
 - [ ] Add member_events table, log creating, modifying, status before, status after, etc
-- [ ] Add a basic `/users` page to mock assigning membership. Restrict access to users in group 1 or 2.
+- [ ] Add a basic **/users** page to mock assigning membership. Restrict access to users in group 1 or 2.
 - [ ] member interface to check status and maybe add follow-up message to entries
 - [ ] Add Developers some sort of admin interface where they see the top rated tasks and mark them as kanba board (in progress, not started, waiting, done, released) but that shouldn't be the same as the ticket status, this is internal
 - [ ] Add remaining API endpoints for feedback interactions, such as voting and creating discussions.
@@ -95,10 +110,10 @@ The password reset form uses Laravel's same-origin web routes. Vite proxies them
 - [ ] Add change username option in user menu
 - [ ] Show/hide menu items using access control
 - [ ] Account sharing for existing users - Test thoroughly!!!
-- [ ] Require the same unlock assistance form and confirmation for every email to avoid revealing account existence. Include a 50-character minimum, `company_website` honeypot, rate limiting and activity checks.
+- [ ] Require the same unlock assistance form and confirmation for every email to avoid revealing account existence. Include a 50-character minimum, **company_website** honeypot, rate limiting and activity checks.
 - [ ] Test: create new user
 - [ ] Write the code to edit username
-- [ ] Edit on live UPDATE `users` SET `name` = 'Márk Nagy' WHERE `users`.`id` = 3;
+- [ ] Edit on live UPDATE **users** SET **name** = 'Márk Nagy' WHERE **users**.**id** = 3;
 - [ ] Reset password lock to 5 after testing with 2
 
 
