@@ -928,13 +928,17 @@ nav {
 h2 {
   margin: 0 0 6px;
 }
+.manage-users .table-scroll,
+.manage-users #user-status-edit .editor {
+  box-shadow: var(--shadow);
+}
 .table-scroll {
   overflow: auto;
   border: 1px solid var(--border);
   border-radius: 12px;
 }
 @media (min-width: 701px) and (min-height: 560px) {
-  .manage-users:has(#user-events) {
+  .manage-users:has(#user-events, #user-status-edit) {
     grid-template-rows: fit-content(45%) minmax(0, 1fr);
   }
   section {
@@ -1041,7 +1045,7 @@ button:where(:not(.btn)) {
 .admin-action {
   text-align: center;
 }
-.cap {
+.promote-admin {
   display: inline-grid;
   place-items: center;
   width: 32px;
@@ -1050,25 +1054,35 @@ button:where(:not(.btn)) {
   border-radius: 6px;
   cursor: pointer;
 }
-.cap:hover:enabled {
+.promote-admin:hover:enabled {
   background: var(--menu-hover);
 }
-.cap:disabled {
+.promote-admin:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
-.cap svg {
+.promote-admin svg {
   width: 19px;
   height: 19px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linejoin: round;
 }
 .details,
 .origin {
   white-space: normal;
   overflow-wrap: anywhere;
+}
+.manage-users .panel-close {
+  margin-left: auto;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+.manage-users .panel-close:hover {
+  background: var(--menu-hover);
+}
+.manage-users .actions button:enabled {
+  cursor: pointer;
 }
 #user-events th,
 #user-events td {

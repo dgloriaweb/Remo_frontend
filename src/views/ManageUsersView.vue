@@ -1,5 +1,9 @@
 <script setup>
 import { computed, onScopeDispose, reactive, ref, watch } from 'vue'
+import UserStatusEdit from '../components/UserStatusEdit.vue'
+import { useUserStatus } from '../composables/useUserStatus.js'
+import { hasAdminRights } from '../lib/adminRole.js'
+import UserEvents from '../components/UserEvents.vue'
 import UserIcon from '../components/UserIcon.js'
 import ConfirmModal from '../components/ConfirmModal.vue'
 import { showFlash } from '../lib/flash.js'
@@ -7,6 +11,8 @@ import { api_http, pathWithId } from '../lib/http.js'
 import { interface_language, translate } from '../lib/translations.js'
 import { useAuthStore } from '../stores/auth.js'
 
+const { pending: statusPending, submit: submitStatus } = useUserStatus()
+const panel = ref(null)
 const props = defineProps({ help: Boolean })
 const auth = useAuthStore()
 const allowed = computed(() => Boolean(auth.user && auth.token && auth.can_manage_users))
@@ -14,7 +20,7 @@ const text = (key, fallback) => translate(key, fallback, interface_language.valu
 const adminHeaders = () => ({ Authorization: `Bearer ${auth.token}`, Accept: 'application/json' })
 const confirmation = ref(null)
 const unlocking = ref(null)
-const selected = ref(null)
+const selected = computed(() => panel.value?.user)
 const promoting = ref(null)
 const accessStatus = ref(null)
 
@@ -62,7 +68,7 @@ function adminRole(user) {
   if (user.memberships?.some(m => Number(m.user_group_id) === 1 && m.group === 'superuser')) {
     return 'Superuser'
   }
-  return user.is_admin || user.id === auth.user?.id ? 'Admin' : null
+  return hasAdminRights(user) || user.id === auth.user?.id ? 'Admin' : null
 }
 
 async function addAdmin(user) {
@@ -84,7 +90,10 @@ async function addAdmin(user) {
     if (data?.success !== true) throw new Error('Promotion not confirmed')
     user.is_admin = true
     showFlash('success', `${user.email} is now an admin.`)
-    if (selected.value?.id === user.id) loadEvents()
+    if (selected.value?.id === user.id) {
+      if (panel.value.type === 'events') loadEvents()
+      else closePanel()
+    }
   } catch (error) {
     if (accessDenied(error)) return
     showFlash('error', 'Could not confirm admin access. Refresh the list before trying again.')
@@ -152,7 +161,7 @@ function useAdminList(fetchPage = getPage) {
       if (!signal.aborted) state.loading = false
     }
   }
-  return { state, load }
+  return { state, load, cancel: () => request?.abort() }
 }
 
 const users = useAdminList(props.help ? getHelpPage : getPage)
@@ -175,23 +184,43 @@ function formatJson(details) {
   }
 }
 
-const eventRows = computed(() => events.state.rows.map(event => ({
-  ...event, json: formatJson(event.details),
-})))
+const eventPage = computed(() => ({
+  ...events.state,
+  rows: events.state.rows.map(event => ({ ...event, json: formatJson(event.details) })),
+}))
 
 async function loadUsers(page = 1) {
   const path = props.help ? import.meta.env.VITE_ADMIN_LOCKOUTS_PATH : import.meta.env.VITE_ADMIN_USERS_PATH
-  if (!await users.load(path, page) || props.help) return
-  const rows = users.state.rows
-  const previous = rows.find(row => row.user.id === selected.value?.id)
-  selected.value = (previous ?? rows.find(row => row.attempt?.locked_at) ?? rows[0])?.user ?? null
-  if (selected.value) await loadEvents(previous ? events.state.page : 1)
+  if (panel.value?.type === 'status' || page !== users.state.page) closePanel()
+  if (!await users.load(path, page) || !selected.value) return
+  const row = users.state.rows.find(row => row.user.id === selected.value.id)
+  if (!row) return closePanel()
+  panel.value = { type: 'events', user: row.user }
+  await loadEvents(events.state.page)
+}
+
+function closePanel() {
+  events.cancel()
+  panel.value = null
 }
 
 function selectUser(user) {
-  if (selected.value?.id === user.id) return
-  selected.value = user
+  if (panel.value?.type === 'events' && selected.value.id === user.id) return
+  panel.value = { type: 'events', user }
   loadEvents()
+}
+
+function editStatus(user) {
+  const row = users.state.rows.find(item => item.user.id === user.id)
+  if (!row || Number(user.id) === Number(auth.user.id)) return
+  events.cancel()
+  panel.value = { type: 'status', user, row }
+}
+
+function enableUser(user) {
+  const row = users.state.rows.find(item => item.user.id === user.id)
+  if (!row || Number(user.id) === Number(auth.user.id)) return
+  return submitStatus(row, 'enable')
 }
 
 function loadEvents(page = 1) {
@@ -199,7 +228,7 @@ function loadEvents(page = 1) {
 }
 
 watch(allowed, permitted => {
-  selected.value = viewedEvent.value = null
+  panel.value = viewedEvent.value = null
   if (permitted) {
     accessStatus.value = null
     loadUsers()
@@ -240,14 +269,17 @@ watch(allowed, permitted => {
             </tr>
           </thead>
           <tbody>
-            <tr v-for="{ user, account_status, attempt, json } in users.state.rows" :key="user.id" :class="{ selected: selected?.id === user.id }">
+            <tr v-for="{ user, account_status, attempt, json } in users.state.rows" :key="user.id"
+              :class="{ selected: selected?.id === user.id }">
               <td>
                 <template v-if="help">{{ user.name || user.email }}</template>
-                <button v-else class="name" type="button" :aria-pressed="selected?.id === user.id"
-                  aria-controls="user-events" @click="selectUser(user)">{{ user.name || user.email }}</button>
+                <button v-else class="name" type="button"
+                  :aria-pressed="panel?.type === 'events' && selected.id === user.id" aria-controls="user-events"
+                  @click="selectUser(user)">{{ user.name || user.email }}</button>
               </td>
               <td v-if="help" class="details">
-                <button type="button" class="name" aria-haspopup="dialog" @click="showJson(user.name || user.email, json)">
+                <button type="button" class="name" aria-haspopup="dialog"
+                  @click="showJson(user.name || user.email, json)">
                   {{ text('users_view_json', 'View JSON') }}
                 </button>
               </td>
@@ -274,12 +306,20 @@ watch(allowed, permitted => {
               </td>
               <template v-if="!help">
                 <td>
-                  <div class="actions">
-                    <button type="button" disabled :class="{ prominent: account_status === 'Enabled' }">
+                  <div v-if="Number(user.id) !== Number(auth.user.id)" class="actions">
+                    <!-- Disable Button -->
+                    <button v-if="account_status !== 'Disabled'" type="button"
+                      :disabled="account_status === 'Disabled' || Number(user.id) === Number(auth.user.id)"
+                      :class="{ prominent: account_status === 'Enabled' }" aria-controls="user-status-edit"
+                      :aria-expanded="panel?.type === 'status' && selected.id === user.id" @click="editStatus(user)">
                       <UserIcon name="disable" aria-hidden="true" />
                       {{ text('users_disable', 'Disable') }}
                     </button>
-                    <button type="button" disabled :class="{ prominent: account_status === 'Disabled' }">
+
+                    <!-- Enable Button -->
+                    <button v-if="account_status !== 'Enabled'" type="button"
+                      :disabled="statusPending || account_status === 'Enabled' || Number(user.id) === Number(auth.user.id)"
+                      :class="{ prominent: account_status === 'Disabled' }" @click="enableUser(user)">
                       <UserIcon name="enable" aria-hidden="true" />
                       {{ text('users_enable', 'Enable') }}
                     </button>
@@ -287,13 +327,11 @@ watch(allowed, permitted => {
                 </td>
                 <td class="admin-action">
                   <span v-if="adminRole(user)">{{ adminRole(user) }}</span>
-                  <button v-else type="button" class="cap" title="Add to admins"
+                  <button v-else type="button" class="promote-admin" title="Add to admins"
                     :aria-label="`Add ${user.email} to admins`"
-                    :disabled="promoting !== null || account_status !== 'Enabled' || !!attempt?.locked_at"
+                    :disabled="statusPending || promoting !== null || account_status !== 'Enabled' || !!attempt?.locked_at"
                     @click="addAdmin(user)">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M2 9l10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v7"/>
-                    </svg>
+                    <UserIcon name="promote" aria-hidden="true" />
                   </button>
                 </td>
                 <td>{{ user.group }}</td>
@@ -317,53 +355,15 @@ watch(allowed, permitted => {
       <nav v-if="users.state.last > 1" aria-label="Users pages">
         <button v-if="users.state.page > 1" class="name" @click="loadUsers(users.state.page - 1)">Previous</button>
         Page {{ users.state.page }} of {{ users.state.last }}
-        <button v-if="users.state.page < users.state.last" class="name" @click="loadUsers(users.state.page + 1)">Next</button>
+        <button v-if="users.state.page < users.state.last" class="name"
+          @click="loadUsers(users.state.page + 1)">Next</button>
       </nav>
     </section>
 
-    <section v-if="selected" id="user-events">
-      <h2 id="events-heading" aria-live="polite">User events · {{ selected.name || selected.email }} (#{{ selected.id }})</h2>
-      <div :key="selected.id" class="table-scroll" tabindex="0" role="region" aria-labelledby="events-heading">
-        <table aria-labelledby="events-heading">
-          <thead>
-            <tr><th>Event ID</th><th>Date</th><th>Event</th><th>Details</th><th>Origin</th></tr>
-          </thead>
-          <tbody>
-            <tr v-for="event in eventRows" :key="event.id">
-              <td>{{ event.id }}</td>
-              <td>{{ event.date }}</td>
-              <td>
-                <code v-if="event.event === 'ASSISTANCE_REQUESTED'"><mark>{{ event.event }}</mark></code>
-                <code v-else>{{ event.event }}</code>
-              </td>
-              <td class="details">
-                <button v-if="event.json" type="button" class="name" aria-haspopup="dialog"
-                  @click="showJson(`${event.event} #${event.id}`, event.json)">
-                  {{ text('users_view_json', 'View JSON') }}
-                </button>
-                <template v-else>{{ event.details ?? '—' }}</template>
-              </td>
-              <td class="origin">{{ event.origin ?? '—' }}</td>
-            </tr>
-            <tr v-if="!events.state.rows.length">
-              <td colspan="5" role="status">
-                <span v-if="events.state.loading">Loading events…</span>
-                <template v-else-if="events.state.error">
-                  {{ events.state.error }}
-                  <button class="name" @click="loadEvents(events.state.page)">Retry</button>
-                </template>
-                <span v-else>No events found.</span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <nav v-if="events.state.last > 1" aria-label="Events pages">
-        <button v-if="events.state.page > 1" class="name" @click="loadEvents(events.state.page - 1)">Previous</button>
-        Page {{ events.state.page }} of {{ events.state.last }}
-        <button v-if="events.state.page < events.state.last" class="name" @click="loadEvents(events.state.page + 1)">Next</button>
-      </nav>
-    </section>
+    <UserEvents v-if="panel?.type === 'events'" :user="selected" :events="eventPage" @page="loadEvents"
+      @show-json="showJson" @close="closePanel" />
+    <UserStatusEdit v-else-if="panel?.type === 'status'" :key="selected.id" :row="panel.row"
+      :pending="statusPending || promoting !== null" @submit="submitStatus(panel.row, $event)" @close="closePanel" />
     <ConfirmModal ref="confirmation" />
     <dialog class="json-dialog" ref="detailsDialog" aria-labelledby="json-heading" @close="viewedEvent = null">
       <h2 id="json-heading">{{ viewedEvent?.title }}</h2>
@@ -374,4 +374,3 @@ watch(allowed, permitted => {
     </dialog>
   </main>
 </template>
-

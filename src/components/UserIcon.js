@@ -1,6 +1,6 @@
 import { defineAsyncComponent, h } from 'vue'
 
-const symbols = { lock: '🔒', unlock: '🔓', disable: '⊘', enable: '✓' }
+const symbols = { lock: '🔒', unlock: '🔓', disable: '⊘', enable: '✓', promote: '🕵️‍♂️' }
 
 export default defineAsyncComponent(() =>
   import('./UserFontIcon.vue').catch(() => {

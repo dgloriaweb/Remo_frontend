@@ -1,0 +1,194 @@
+{
+  "data": [
+    {
+      "user": {
+        "id": 12,
+        "name": "John Smith",
+        "email": "john@example.com",
+        "memberships": [
+          {
+            "member_id": 101,
+            "application_id": 1,
+            "group": "members",
+            "user_group_id": 3
+          },
+          {
+            "member_id": 102,
+            "application_id": 2,
+            "group": "members",
+            "user_group_id": 3
+          }
+        ],
+        "apps": [
+          1,
+          2
+        ],
+        "group": "members",
+        "is_admin": false,
+        "is_superuser": false,
+        "is_config_admin": false
+      },
+      "account_status": "Enabled",
+      "status": "Active",
+      "attempt": {
+        "id": null,
+        "failed_attempts": 0,
+        "locked_at": null
+      }
+    },
+    {
+      "user": {
+        "id": 13,
+        "name": "Jane Smith",
+        "email": "jane@example.com",
+        "memberships": [
+          {
+            "member_id": 103,
+            "application_id": 1,
+            "group": "admins",
+            "previous_group": "members",
+            "user_group_id": 2
+          },
+          {
+            "member_id": 104,
+            "application_id": 2,
+            "group": "admins",
+            "previous_group": "guests",
+            "user_group_id": 2
+          }
+        ],
+        "apps": [
+          1,
+          2
+        ],
+        "group": "admins",
+        "is_admin": true,
+        "is_superuser": false,
+        "is_config_admin": false
+      },
+      "account_status": "Enabled",
+      "status": "Active",
+      "attempt": {
+        "id": null,
+        "failed_attempts": 0,
+        "locked_at": null
+      }
+    },
+    {
+      "user": {
+        "id": 14,
+        "name": "Peter Brown",
+        "email": "peter@example.com",
+        "memberships": [
+          {
+            "member_id": 105,
+            "application_id": 2,
+            "group": "members",
+            "user_group_id": 3
+          }
+        ],
+        "apps": [
+          2
+        ],
+        "group": "members",
+        "is_admin": false,
+        "is_superuser": false,
+        "is_config_admin": false
+      },
+      "account_status": "Disabled",
+      "status": "Disabled",
+      "attempt": {
+        "id": null,
+        "failed_attempts": 0,
+        "locked_at": null
+      }
+    },
+    {
+      "user": {
+        "id": 15,
+        "name": "Éva Nagy",
+        "email": "eva@example.com",
+        "memberships": [
+          {
+            "member_id": 106,
+            "application_id": 1,
+            "group": "members",
+            "user_group_id": 3
+          }
+        ],
+        "apps": [
+          1
+        ],
+        "group": "members",
+        "is_admin": false,
+        "is_superuser": false,
+        "is_config_admin": false
+      },
+      "account_status": "Locked",
+      "status": "Locked",
+      "attempt": {
+        "id": 20,
+        "failed_attempts": 5,
+        "locked_at": "2026-12-30 11:20:00"
+      }
+    },
+    {
+      "user": {
+        "id": 16,
+        "name": "Alex Reed",
+        "email": "alex@example.com",
+        "memberships": [
+          {
+            "member_id": 107,
+            "application_id": 2,
+            "group": "members",
+            "user_group_id": 3
+          }
+        ],
+        "apps": [
+          2
+        ],
+        "group": "members",
+        "is_admin": true,
+        "is_superuser": false,
+        "is_config_admin": true
+      },
+      "account_status": "Enabled",
+      "status": "Active",
+      "attempt": {
+        "id": null,
+        "failed_attempts": 0,
+        "locked_at": null
+      }
+    },
+    {
+      "user": {
+        "id": 17,
+        "name": "Júlia Varga",
+        "email": "julia@example.com",
+        "memberships": [
+          {
+            "member_id": 108,
+            "application_id": 1,
+            "group": "superuser",
+            "user_group_id": 1
+          }
+        ],
+        "apps": [
+          1
+        ],
+        "group": "superuser",
+        "is_admin": true,
+        "is_superuser": true,
+        "is_config_admin": false
+      },
+      "account_status": "Enabled",
+      "status": "Active",
+      "attempt": {
+        "id": null,
+        "failed_attempts": 0,
+        "locked_at": null
+      }
+    }
+  ]
+}
