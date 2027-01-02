@@ -8,10 +8,11 @@ export function useStatuses() {
   onMounted(async () => {
     try {
       const response = await api_http.get(import.meta.env.VITE_STATUSES_PATH)
-      statuses.value = Array.isArray(response.data) ? response.data : response.data.data
-      if (!Array.isArray(statuses.value)) {
+      const rows = Array.isArray(response.data) ? response.data : response.data?.data
+      if (!Array.isArray(rows)) {
         throw new Error('Unexpected statuses response')
       }
+      statuses.value = rows
     } catch (error) {
       statuses_error.value = error.response?.data?.message ?? 'Could not load statuses.'
     }

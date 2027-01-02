@@ -14,10 +14,11 @@ export function useCategories() {
       const response = await api_http.get(import.meta.env.VITE_CATEGORIES_PATH, {
         params: { application_id },
       })
-      categories.value = Array.isArray(response.data) ? response.data : response.data.data
-      if (!Array.isArray(categories.value)) {
+      const rows = Array.isArray(response.data) ? response.data : response.data?.data
+      if (!Array.isArray(rows)) {
         throw new Error('Unexpected categories response')
       }
+      categories.value = rows
     } catch (error) {
       categories_error.value = error.response?.data?.message ||
         translate('categories_error', 'Could not load categories.', interface_language.value)

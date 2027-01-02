@@ -10,6 +10,7 @@ test('My Content actions', async (t) => {
     envDir: false,
     define: {
       'import.meta.env.VITE_ENTRY_PATH': '"/entries/{id}"',
+      'import.meta.env.VITE_ENTRY_DELETE_PATH': '"/entries/{id}/delete"',
       'import.meta.env.VITE_ENTRY_DELETE_CONFIRMATION_PATH': '"/entries/{id}/delete-confirmation"',
     },
     server: { middlewareMode: true, ws: false, watch: null },
@@ -18,7 +19,7 @@ test('My Content actions', async (t) => {
   globalThis.sessionStorage = { getItem: () => null, removeItem() {} }
   t.after(() => { delete globalThis.sessionStorage })
   t.after(() => server.close())
-  const { useEntryActions, canDeleteEntry } = await server.ssrLoadModule('/src/composables/useEntryActions.js')
+  const { useEntryActions, canModifyEntry } = await server.ssrLoadModule('/src/composables/useEntryActions.js')
   const { api_http } = await server.ssrLoadModule('/src/lib/http.js')
   const { useAuthStore } = await server.ssrLoadModule('/src/stores/auth.js')
   const { flash, dismissFlash } = await server.ssrLoadModule('/src/lib/flash.js')
@@ -68,22 +69,28 @@ test('My Content actions', async (t) => {
     assert.deepEqual(row, original)
   })
 
-  await t.test('deletion requires an eligible status and explicit confirmation', async t => {
+  await t.test('only statuses 0 and 1 allow editing and deletion', async t => {
     const { actions, row, calls } = setup(t)
-    for (const status_id of [2, 3, 4, 5, 6, null, undefined, false, '']) {
+    for (const status_id of [2, 3, 4, 5, 6, '2', '6', null, undefined, false, '']) {
       row.status_id = status_id
-      actions.open(12, 'delete')
-      assert.equal(actions.selected.value, null)
+      for (const action of ['edit', 'delete']) {
+        actions.open(12, action)
+        assert.equal(actions.selected.value, null)
+      }
     }
-    row.status_id = 1
-    actions.open(12, 'delete')
-    assert.ok(actions.selected.value)
-    actions.close()
+    for (const status_id of [0, 1, '0', '1']) {
+      row.status_id = status_id
+      for (const action of ['edit', 'delete']) {
+        actions.open(12, action)
+        assert.ok(actions.selected.value)
+        actions.close()
+      }
+    }
     assert.equal(calls.length, 0)
   })
 
-  await t.test('only a single confirmed, bodyless DELETE updates status to rejected', async t => {
-    const { actions, row, calls } = setup(t, config => config.method === 'post'
+  await t.test('only a single confirmed, bodyless rejection request updates status to rejected', async t => {
+    const { actions, row, calls } = setup(t, config => config.url === '/entries/12/delete-confirmation'
       ? { confirmation_token: proof } : { entry_id: 12, status_id: 6 })
     actions.open(12, 'delete')
     await Promise.all([actions.confirmDelete(), actions.confirmDelete()])
@@ -92,8 +99,8 @@ test('My Content actions', async (t) => {
     assert.equal(post.method, 'post')
     assert.equal(post.url, '/entries/12/delete-confirmation')
     assert.deepEqual(JSON.parse(post.data), { confirm: true })
-    assert.equal(del.method, 'delete')
-    assert.equal(del.url, '/entries/12')
+    assert.equal(del.method, 'post')
+    assert.equal(del.url, '/entries/12/delete')
     assert.equal(del.headers['X-Delete-Confirmation'], proof)
     assert.equal(del.data, undefined)
     for (const call of calls) {
@@ -101,11 +108,11 @@ test('My Content actions', async (t) => {
       assert.equal(call.params, undefined)
     }
     assert.deepEqual(row, { ...original, status_id: 6 })
-    assert.equal(canDeleteEntry(row), false)
+    assert.equal(canModifyEntry(row), false)
     assert.equal(flash.value.type, 'success')
   })
 
-  await t.test('a session change while confirming prevents DELETE', async t => {
+  await t.test('a session change while confirming prevents rejection', async t => {
     const pending = Promise.withResolvers()
     const { actions, auth, row, calls } = setup(t, () => pending.promise)
     actions.open(12, 'delete')
@@ -128,7 +135,7 @@ test('My Content actions', async (t) => {
   ]) {
     await t.test(name, async t => {
       const { actions, calls, row } = setup(t, config =>
-        count === 2 && config.method === 'post' ? { confirmation_token: proof } : response())
+        count === 2 && config.url === '/entries/12/delete-confirmation' ? { confirmation_token: proof } : response())
       actions.open(12, 'delete')
       await actions.confirmDelete()
       assert.equal(calls.length, count)

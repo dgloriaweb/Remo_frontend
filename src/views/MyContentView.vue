@@ -2,20 +2,17 @@
 import { computed, ref, watch } from "vue";
 import { useAuthStore } from "../stores/auth.js";
 import DeleteConfirmModal from "../components/DeleteConfirmModal.vue";
-import { useCategories } from "../composables/useCategories.js";
-import { useEntries } from "../composables/useEntries.js";
-import { canDeleteEntry, useEntryActions } from "../composables/useEntryActions.js";
-import { useStatuses } from "../composables/useStatuses.js";
+import EntryFilters from "../components/EntryFilters.vue";
+import EntryDetail from "../components/EntryDetail.vue";
+import { useEntryList } from "../composables/useEntryList.js";
+import { canModifyEntry, useEntryActions } from "../composables/useEntryActions.js";
 import { interface_language, translate } from "../lib/translations.js";
 
-const props = defineProps({
-  ownOnly: { type: Boolean, default: true },
-});
-
-const { categories } = useCategories();
-const { statuses } = useStatuses();
 const auth_store = useAuthStore();
-const { entries } = useEntries({ ownOnly: props.ownOnly, token: auth_store.token });
+const {
+  categories, categories_error, statuses, statuses_error, entries, entries_error, entries_loading,
+  target_category, target_status, filtered_ideas, selected_id, selected_entry,
+} = useEntryList({ ownOnly: true, token: auth_store.token });
 
 const {
   selected: action_entry,
@@ -37,52 +34,35 @@ watch(edit_dialog, (dialog) => {
 
 const text = (key, fallback) => translate(key, fallback, interface_language.value);
 
-function open_entry(idea) {
-  console.log("Selected entry:", idea);
-}
-
 function descriptionPreview(description) {
   const chars = Array.from(description ?? "");
   return chars.length > 200 ? chars.slice(0, 199).join("") + "…" : description;
 }
 
-const status_by_id = computed(() => {
-  const map = new Map();
-  for (const item of statuses.value ?? []) map.set(Number(item.status_id), item);
-  return map;
-});
-
-const category_by_id = computed(() => {
-  const map = new Map();
-  for (const item of categories.value ?? []) map.set(Number(item.category_id), item);
-  return map;
-});
-
-const sorted_ideas = computed(() => {
-  return (entries.value ?? [])
-    .map((entry) => {
-      const category_id = Number(entry.category_id);
-      const category = category_by_id.value.get(category_id);
-      const status = status_by_id.value.get(Number(entry.status_id));
-
-      return {
-        entry_id: Number(entry.entry_id),
-        title: entry.title,
-        description: entry.description,
-        category_label: category?.name ?? String(category_id),
-        status_label: status?.label ?? "—",
-        show_delete: canDeleteEntry(entry),
-        created_at: entry.created_at,
-      };
-    })
-    .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
-});
+const sorted_ideas = computed(() =>
+  [...filtered_ideas.value].sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+);
 </script>
 
-
 <template>
+  <main class="page">
     <section class="home-content">
-        <div class="content-grid" tabindex="0" role="region" :aria-label="text('my_content', 'My Content')">
+        <div class="home-section-header">
+            <h2>{{ text('my_content', 'My Content') }}</h2>
+            <RouterLink class="btn btn-secondary" to="/add_entry">{{ text('new_feedback', 'New feedback') }}</RouterLink>
+        </div>
+        <p v-if="categories_error" class="text-error" role="alert">{{ categories_error }}</p>
+        <p v-if="statuses_error" class="text-error" role="alert">{{ statuses_error }}</p>
+        <div v-if="!selected_entry" class="home-controls">
+          <EntryFilters v-model:category="target_category" v-model:status="target_status"
+            :categories="categories" :statuses="statuses" />
+        </div>
+        <p v-if="entries_error" class="text-error" role="alert">{{ entries_error }}</p>
+        <p v-else-if="entries_loading">{{ text('home_loading_feedback', 'Loading feedback…') }}</p>
+        <EntryDetail v-else-if="selected_entry" :entry="selected_entry"
+            :author="auth_store.user?.name?.trim() || text('my_content_you', 'You')" @close="selected_id = null" />
+        <p v-else-if="!sorted_ideas.length">{{ text('home_no_feedback', 'There is no feedback to display yet.') }}</p>
+        <div v-else class="content-grid" tabindex="0" role="region" :aria-label="text('my_content', 'My Content')">
             <table>
                 <thead>
                     <tr>
@@ -97,19 +77,19 @@ const sorted_ideas = computed(() => {
                     <tr v-for="idea in sorted_ideas" :key="idea.entry_id">
                         <td>
                             <button class="entry-title-button" type="button"
-                                @click="open_entry(idea)">{{ idea.title }}</button>
+                                @click="selected_id = idea.entry_id">{{ idea.title }}</button>
                             <div>{{ descriptionPreview(idea.description) }}</div>
                         </td>
                         <td>{{ idea.category_label }}</td>
                         <td>{{ idea.status_label }}</td>
                         <td>{{ new Date(idea.created_at).toLocaleDateString(interface_language) }}</td>
                         <td>
-                            <div class="content-actions">
+                            <div v-if="canModifyEntry(idea)" class="content-actions">
                                 <button type="button" class="btn btn-secondary" :disabled="busy || !auth_store.token"
                                     @click="openAction(idea.entry_id, 'edit')">
                                     {{ text('my_content_edit', 'Edit') }}
                                 </button>
-                                <button v-if="idea.show_delete" type="button" class="btn btn-danger"
+                                <button type="button" class="btn btn-danger"
                                     :disabled="busy || !auth_store.token" @click="openAction(idea.entry_id, 'delete')">
                                     {{ text('modal_delete', 'Delete') }}
                                 </button>
@@ -120,10 +100,10 @@ const sorted_ideas = computed(() => {
             </table>
         </div>
     </section>
-    <DeleteConfirmModal v-if="ownOnly && action_entry && !editing"
+    <DeleteConfirmModal v-if="action_entry && !editing"
         :title="text('entry_delete_title', 'Delete feedback?')" :record-name="action_entry.title"
         :description="action_entry.description" :busy="busy" @cancel="closeAction" @confirm="confirmDelete" />
-    <dialog v-if="ownOnly && action_entry && editing" ref="edit_dialog" class="confirm-modal"
+    <dialog v-if="action_entry && editing" ref="edit_dialog" class="confirm-modal"
         aria-labelledby="edit-heading" @cancel.prevent="!busy && closeAction()">
         <h2 id="edit-heading">{{ text('entry_edit_title', 'Edit feedback') }}</h2>
         <p><strong>{{ action_entry.title }}</strong></p>
@@ -142,4 +122,5 @@ const sorted_ideas = computed(() => {
             </button>
         </form>
     </dialog>
+  </main>
 </template>

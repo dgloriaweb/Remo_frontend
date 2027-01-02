@@ -4,7 +4,7 @@ import { showEntryDeleteFlash, showFlash } from "../lib/flash.js";
 import { interface_language, translate } from "../lib/translations.js";
 import { useAuthStore } from "../stores/auth.js";
 
-export function canDeleteEntry(entry) {
+export function canModifyEntry(entry) {
   return [0, 1, "0", "1"].includes(entry.status_id);
 }
 
@@ -19,7 +19,8 @@ export function useEntryActions(entries) {
   const busy = ref(false);
   const error = ref("");
   const canSave = computed(
-    () => !!draft.value.trim() && draft.value !== selected.value?.description,
+    () => !!selected.value && canModifyEntry(selected.value) &&
+      !!draft.value.trim() && draft.value !== selected.value.description,
   );
   let request;
 
@@ -28,7 +29,7 @@ export function useEntryActions(entries) {
       return;
     const entry = entries.value.find((row) => Number(row.entry_id) === id);
     if (!entry || !["edit", "delete"].includes(action)) return;
-    if (action === "delete" && !canDeleteEntry(entry)) return;
+    if (!canModifyEntry(entry)) return;
     selected.value = entry;
     editing.value = action === "edit";
     draft.value = editing.value ? (entry.description ?? "") : "";
@@ -102,7 +103,7 @@ export function useEntryActions(entries) {
   async function confirmDelete() {
     const entry = selected.value;
     if (!entry || editing.value || busy.value || !auth.token) return;
-    if (!canDeleteEntry(entry)) {
+    if (!canModifyEntry(entry)) {
       close();
       showEntryDeleteFlash("warning");
       return;
@@ -115,14 +116,14 @@ export function useEntryActions(entries) {
         import.meta.env.VITE_ENTRY_DELETE_CONFIRMATION_PATH,
         id,
       );
-      const path = pathWithId(import.meta.env.VITE_ENTRY_PATH, id);
+      const path = pathWithId(import.meta.env.VITE_ENTRY_DELETE_PATH, id);
       const confirmation = await api_http.post(
         confirmPath,
         { confirm: true },
         config,
       );
       if (config.signal.aborted) return;
-      if (!canDeleteEntry(entry) || Number(entry.entry_id) !== id) {
+      if (!canModifyEntry(entry) || Number(entry.entry_id) !== id) {
         close();
         showEntryDeleteFlash("warning");
         return;
@@ -132,9 +133,9 @@ export function useEntryActions(entries) {
         throw new Error("Invalid deletion confirmation");
       }
 
-      const { data } = await api_http.put(
+      const { data } = await api_http.post(
         path,
-        { status_id: 6 },
+        undefined,
         {
           ...config,
           headers: { ...config.headers, "X-Delete-Confirmation": proof },

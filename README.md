@@ -74,9 +74,12 @@ The password reset form uses Laravel's same-origin web routes. Vite proxies them
 - [x] assign entries to applications (think)
 - [x] assign category entries to app_id
 - [x] Centralise the chosen pastel palette, button hover colours and flash message colours in CSS variables.
-- [ ] create seeders for repetitive things like status
-- [ ] create seeders for one default category that can be edited
-- [ ] 
+- [x] create seeders for repetitive things like status
+- [x] create seeders for one default category that can be edited
+- [x] assign statuses to apps
+- [x] Test migrations,fix
+- [x] Fix the application-context call to use the correct application_id even on localhost, make it simply editable for admins
+- [ ] Create edit category for admin - add teacher's name and others as optional field for now
 - [ ] Admin → Manage users — Implement the Disable action and connect it to an admin-only API endpoint. Keep account status independent of login lockouts.
 - [ ] Admin->User events log list all app user events, registration, login, etc.
 - [ ] Hide login link if user is logged in
@@ -94,13 +97,8 @@ The password reset form uses Laravel's same-origin web routes. Vite proxies them
 - [ ] Add account email verification codes, password reset, and related account recovery flows; use MailHog for local email testing and choose a production email provider.
 - [ ] create application_events table
 - [ ] assign discussions to app_id
-- [ ] assign statuses to apps
-- [ ] assign votes to apps
-- [ ] assign translations to apps (??)
 - [ ] add favicons to applications somehow (think)
-- [ ] Test migrations,fix
 - [ ] Fix the menu on responsive
-- [ ] Fix the application-context call to use the correct application_id even on localhost, make it simply editable for admins
 - [ ] if I want to register as users (laravel level) and the app finds my email, we need to handle that without the user noticing anything, eg. we send a soft email that the app knows you from ABC website, if you are happy to use the same login on DEF website, please click here, else use a different email address (click here to register with a different email) now this is irrelevant here, just need something like this
 - [ ] Maybe add a separate website where the user can revoke their memberships on all sites, I think it's a GDPR requirement anyway.
 - [ ] Might send regular emails every 6 months to delete one of these memberships?
