@@ -9,6 +9,7 @@ import MyContentView from '../views/MyContentView.vue'
 import RegisterView from '../views/RegisterView.vue'
 import AddEntryView from '../views/AddEntryView.vue'
 import ManageUsersView from '../views/ManageUsersView.vue'
+import ManageCategoriesView from '../views/ManageCategoriesView.vue'
 import ContributeView from '../views/ContributeView.vue'
 import { useAuthStore } from '../stores/auth.js'
 
@@ -25,6 +26,7 @@ export const router = createRouter({
     { path: '/register', name: 'register', component: RegisterView },
     { path: '/add_entry', name: 'add_entry', component: AddEntryView, meta: { requires_auth: true } },
     { path: '/manage_users', name: 'manage_users', component: ManageUsersView, meta: { requires_auth: true, requires_admin: true } },
+    { path: '/admin/categories', name: 'admin_categories', component: ManageCategoriesView, meta: { requires_auth: true, requires_admin: true } },
     { path: '/admin/help', name: 'admin_help', component: ManageUsersView, props: { help: true }, meta: { requires_auth: true, requires_admin: true } },
     { path: '/contribute', name: 'contribute', component: ContributeView },
   ],

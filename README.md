@@ -79,7 +79,6 @@ The password reset form uses Laravel's same-origin web routes. Vite proxies them
 - [x] assign statuses to apps
 - [x] Test migrations,fix
 - [x] Fix the application-context call to use the correct application_id even on localhost, make it simply editable for admins
-- [ ] Create edit category for admin - add teacher's name and others as optional field for now
 - [ ] Admin → Manage users — Implement the Disable action and connect it to an admin-only API endpoint. Keep account status independent of login lockouts.
 - [ ] Admin->User events log list all app user events, registration, login, etc.
 - [ ] Hide login link if user is logged in
@@ -104,6 +103,7 @@ The password reset form uses Laravel's same-origin web routes. Vite proxies them
 - [ ] Might send regular emails every 6 months to delete one of these memberships?
 - [ ] Test database migration
 - [ ] Title should be the title of the application
+- [ ] Always offer an optional contact form after clicking assistance, regardless of the backend assessment. Otherwise, different responses could reveal whether an email address exists in your database.
 
 #### User management
 
@@ -135,6 +135,12 @@ Add hozza a ticketekhez:
 
 Folyatats holnap a lock out assistance endpoint backend elkeszitesevel
 
-## Dashboard
+### Dashboard
 
 - [ ] HELP page count
+
+### Dynamic entry fields
+- [ ] Replace hardcoded teacher fields with app-scoped extra-field definitions.
+- [ ] Associate extra fields with categories and show them when that category is selected.
+- [ ] Define each field’s key, label, type, optional/required status, and order; store submitted values and preserve existing teacher data.
+- [ ] Store each response in `entry_extra_field_value` by `entry_id` and `extra_field_id`; validate it belongs to the entry’s category and app.

@@ -124,6 +124,9 @@ async function on_logout() {
               <summary class="side-menu-link">Admin</summary>
               <div class="side-menu-submenu">
                 <RouterLink class="side-menu-link" to="/manage_users" @click="close_mobile_menu">Manage users</RouterLink>
+                <RouterLink class="side-menu-link" to="/admin/categories" @click="close_mobile_menu">
+                  {{ translate('admin_categories_title', 'Manage categories', interface_language) }}
+                </RouterLink>
                 <RouterLink class="side-menu-link" to="/admin/help" @click="close_mobile_menu">
                   {{ translate('admin_help', 'HELP', interface_language) }}
                 </RouterLink>
