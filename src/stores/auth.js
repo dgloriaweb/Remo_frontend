@@ -50,8 +50,10 @@ export const useAuthStore = defineStore('auth', {
       }
       let allowed = false
       try {
+        const { application_id } = useApplicationStore()
         const { data } = await auth_http.get(import.meta.env.VITE_ADMIN_ACCESS_PATH, {
           headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
+          params: { application_id },
         })
         allowed = data?.success === true && data?.is_admin === true
       } catch (error) {

@@ -9,9 +9,11 @@ import ConfirmModal from '../components/ConfirmModal.vue'
 import { showFlash } from '../lib/flash.js'
 import { api_http, pathWithId } from '../lib/http.js'
 import { interface_language, translate } from '../lib/translations.js'
+import { useApplicationStore } from '../stores/application.js'
 import { useAuthStore } from '../stores/auth.js'
 
 const { pending: statusPending, submit: submitStatus } = useUserStatus()
+const application = useApplicationStore()
 const panel = ref(null)
 const props = defineProps({ help: Boolean })
 const auth = useAuthStore()
@@ -102,13 +104,17 @@ async function addAdmin(user) {
   }
 }
 
-async function getPage(path, page, signal) {
+async function getPage(path, page, signal, params = {}) {
   const { data } = await api_http.get(path, {
-    params: { page }, headers: adminHeaders(), signal,
+    params: { page, ...params }, headers: adminHeaders(), signal,
   })
   if (!Array.isArray(data.data)) throw new Error('Invalid list response')
   const pagination = data.meta ?? data
   return { rows: data.data, page: pagination.current_page, last: pagination.last_page }
+}
+
+function getUserPage(path, page, signal) {
+  return getPage(path, page, signal, { application_id: application.application_id })
 }
 
 async function getHelpPage(path, page, signal) {
@@ -118,7 +124,7 @@ async function getHelpPage(path, page, signal) {
   // User and lockout pages have different sort orders.
   const rows = []
   for (let number = 1; pending.size; number++) {
-    const usersPage = await getPage(import.meta.env.VITE_ADMIN_USERS_PATH, number, signal)
+    const usersPage = await getUserPage(import.meta.env.VITE_ADMIN_USERS_PATH, number, signal)
     for (const { user, attempt } of usersPage.rows) {
       const lockout = pending.get(user.id)
       if (!lockout) continue
@@ -164,7 +170,7 @@ function useAdminList(fetchPage = getPage) {
   return { state, load, cancel: () => request?.abort() }
 }
 
-const users = useAdminList(props.help ? getHelpPage : getPage)
+const users = useAdminList(props.help ? getHelpPage : getUserPage)
 const events = useAdminList()
 const detailsDialog = ref(null)
 const viewedEvent = ref(null)
