@@ -29,6 +29,10 @@ test('application context gates startup', async (t) => {
     ['connection refused', new TypeError('Failed to fetch'), connection],
     ['timeout', new DOMException('Timed out', 'TimeoutError'), timeout],
     ['unauthorized', new Response(null, { status: 401 })],
+    ['unconfigured origin', Response.json({
+      code: 'application_not_found',
+      message: 'No application is configured for this frontend origin.',
+    }, { status: 404 }), 'No application is configured for this frontend origin.'],
     ['proxy refusal', new Response(null, {
       status: 502, headers: { 'X-Vite-Proxy-Error': 'ECONNREFUSED' },
     }), connection],
@@ -76,6 +80,11 @@ test('application context gates startup', async (t) => {
         assert.equal(details.status, response.status ?? null)
         assert.equal(details.endpoint, url)
         assert.ok(details.reason)
+        if (name === 'unconfigured origin') {
+          assert.equal(details.api_code, 'application_not_found')
+          assert.equal(details.api_message, 'No application is configured for this frontend origin.')
+          assert.ok(label.includes('No application is configured for this frontend origin.'))
+        }
         if (name === 'proxy refusal') {
           assert.ok(label.includes('GET /api/application-context'))
           assert.ok(label.includes('HTTP 502 — Bad Gateway'))

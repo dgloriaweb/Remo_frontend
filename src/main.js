@@ -7,11 +7,13 @@ const unavailable = 'Application unavailable. Please try again later.'
 const connection_failed = 'We couldn’t reach the application server. Please try again later.'
 const timeout = 'The application server took too long to respond. Please try again later.'
 
-function stopStartup(message, reason, response) {
+function stopStartup(message, reason, response, api_error) {
   if (import.meta.env.DEV) {
     const proxy_error = response?.headers.get('X-Vite-Proxy-Error')
     const target = import.meta.env.VITE_DEV_PROXY_TARGET
-    let diagnostic = '[application-context] Startup stopped'
+    let diagnostic = typeof api_error?.message === 'string'
+      ? `[application-context] Startup stopped: ${api_error.message}`
+      : '[application-context] Startup stopped'
     if (proxy_error === 'ECONNREFUSED') {
       diagnostic = `[application-context] CRITICAL — Application startup aborted.
 
@@ -31,6 +33,8 @@ Vite could not connect to the backend. The connection was refused.
       endpoint: context_url,
       status: response?.status ?? null,
       reason,
+      ...(typeof api_error?.code === 'string' && { api_code: api_error.code }),
+      ...(typeof api_error?.message === 'string' && { api_message: api_error.message }),
       ...(proxy_error && { proxy_error, target }),
     })
   }
@@ -62,9 +66,17 @@ async function bootstrap() {
       signal: AbortSignal.timeout(10_000),
     })
     if (!response.ok) {
-      const message = response.status === 502 ? connection_failed
+      const fallback_message = response.status === 502 ? connection_failed
         : response.status === 504 ? timeout : unavailable
-      return stopStartup(message, 'HTTP request failed', response)
+      let api_error
+      try {
+        api_error = await response.clone().json()
+      } catch (error) {
+        if (!(error instanceof SyntaxError)) throw error
+      }
+      const message = typeof api_error?.message === 'string' && api_error.message.trim()
+        ? api_error.message : fallback_message
+      return stopStartup(message, 'HTTP request failed', response, api_error)
     }
 
     const data = await response.json()
