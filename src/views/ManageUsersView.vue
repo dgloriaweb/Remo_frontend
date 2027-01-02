@@ -86,12 +86,18 @@ async function addAdmin(user) {
 
   promoting.value = user.id
   try {
-    const { data } = await api_http.post(pathWithId(import.meta.env.VITE_ADMIN_PROMOTE_PATH, user.id), {}, {
+    const { data } = await api_http.post(pathWithId(import.meta.env.VITE_ADMIN_PROMOTE_PATH, user.id), undefined, {
+      params: { application_id: application.application_id },
       headers: adminHeaders(),
     })
-    if (data?.success !== true) throw new Error('Promotion not confirmed')
+    const unexpectedGroup = typeof data?.message === 'string' &&
+      data.message.startsWith('user group id was unexpected=')
+    if (data?.message !== 'User promoted successfully.' && !unexpectedGroup) {
+      throw new Error('Promotion not confirmed')
+    }
     user.is_admin = true
-    showFlash('success', `${user.email} is now an admin.`)
+    showFlash(unexpectedGroup ? 'warning' : 'success',
+      unexpectedGroup ? data.message : `${user.email} is now an admin.`)
     if (selected.value?.id === user.id) {
       if (panel.value.type === 'events') loadEvents()
       else closePanel()
@@ -113,7 +119,7 @@ async function getPage(path, page, signal, params = {}) {
   return { rows: data.data, page: pagination.current_page, last: pagination.last_page }
 }
 
-function getUserPage(path, page, signal) {
+function getApplicationPage(path, page, signal) {
   return getPage(path, page, signal, { application_id: application.application_id })
 }
 
@@ -124,7 +130,7 @@ async function getHelpPage(path, page, signal) {
   // User and lockout pages have different sort orders.
   const rows = []
   for (let number = 1; pending.size; number++) {
-    const usersPage = await getUserPage(import.meta.env.VITE_ADMIN_USERS_PATH, number, signal)
+    const usersPage = await getApplicationPage(import.meta.env.VITE_ADMIN_USERS_PATH, number, signal)
     for (const { user, attempt } of usersPage.rows) {
       const lockout = pending.get(user.id)
       if (!lockout) continue
@@ -170,8 +176,8 @@ function useAdminList(fetchPage = getPage) {
   return { state, load, cancel: () => request?.abort() }
 }
 
-const users = useAdminList(props.help ? getHelpPage : getUserPage)
-const events = useAdminList()
+const users = useAdminList(props.help ? getHelpPage : getApplicationPage)
+const events = useAdminList(getApplicationPage)
 const detailsDialog = ref(null)
 const viewedEvent = ref(null)
 

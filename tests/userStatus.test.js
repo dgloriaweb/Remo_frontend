@@ -18,11 +18,13 @@ test('Enable user action', async t => {
   t.after(() => server.close())
   const { useUserStatus } = await server.ssrLoadModule('/src/composables/useUserStatus.js')
   const { api_http } = await server.ssrLoadModule('/src/lib/http.js')
+  const { useApplicationStore } = await server.ssrLoadModule('/src/stores/application.js')
   const { useAuthStore } = await server.ssrLoadModule('/src/stores/auth.js')
   const { dismissFlash, flash } = await server.ssrLoadModule('/src/lib/flash.js')
   t.after(dismissFlash)
 
   setActivePinia(createPinia())
+  useApplicationStore().application_id = 2
   const auth = useAuthStore()
   auth.user = { id: 1 }
   auth.token = 'test-session'
@@ -44,6 +46,7 @@ test('Enable user action', async t => {
   assert.equal(calls.length, 1)
   assert.equal(calls[0].method, 'post')
   assert.equal(calls[0].url, '/admin/users/2/enable')
+  assert.deepEqual(calls[0].params, { application_id: 2 })
   assert.equal(calls[0].headers.Authorization, 'Bearer test-session')
   assert.equal(calls[0].data, undefined)
   assert.equal(row.account_status, 'Enabled')

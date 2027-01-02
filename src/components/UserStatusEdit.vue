@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import UserIcon from './UserIcon.js'
-import { label } from '../preview/labels.js'
+import { interface_language, translate } from '../lib/translations.js'
 import { hasAdminRights } from '../lib/adminRole.js'
 
 const props = defineProps({
@@ -14,6 +14,7 @@ const admin = computed(() => hasAdminRights(user.value))
 const disabled = computed(() => props.row.account_status === 'Disabled')
 const locked = computed(() => !!props.row.attempt?.locked_at || props.row.account_status === 'Locked')
 const appIds = computed(() => user.value.apps ?? user.value.memberships?.map(m => m.application_id) ?? [])
+const text = (key, fallback) => translate(key, fallback, interface_language.value)
 </script>
 
 <template>
@@ -28,36 +29,36 @@ const appIds = computed(() => user.value.apps ?? user.value.memberships?.map(m =
           </svg>
           <h2 id="status-heading" aria-live="polite">{{ user.name || user.email }}</h2>
         </div>
-        <button type="button" class="panel-close" :aria-label="label('close')" @click="emit('close')">×</button>
+        <button type="button" class="panel-close" :aria-label="text('close', 'Close')" @click="emit('close')">×</button>
       </header>
       <div class="content">
         <dl>
           <div>
-            <dt>{{ label('account') }}</dt>
+            <dt>{{ text('users_account', 'Account') }}</dt>
             <dd class="status" :data-status="!disabled ? 'Enabled' : 'Disabled'">
-              {{ label(!disabled ? 'Enabled' : 'Disabled') }}
+              {{ text(!disabled ? 'users_status_enabled' : 'users_status_disabled', !disabled ? 'Enabled' : 'Disabled') }}
             </dd>
           </div>
           <div>
-            <dt>{{ label('login') }}</dt>
+            <dt>{{ text('users_login', 'Login') }}</dt>
             <dd><UserIcon :name="locked ? 'lock' : 'unlock'" aria-hidden="true" />
-              {{ label(locked ? 'Locked' : 'Unlocked') }}</dd>
+              {{ text(locked ? 'users_login_locked' : 'users_login_unlocked', locked ? 'Locked' : 'Unlocked') }}</dd>
           </div>
           <div>
-            <dt>{{ label('role') }}</dt>
+            <dt>{{ text('users_role', 'Role') }}</dt>
             <dd>{{ user.group || '—' }}</dd>
           </div>
           <div>
-            <dt>{{ label('apps') }}</dt>
+            <dt>{{ text('users_application_ids', 'Application IDs') }}</dt>
             <dd>{{ appIds.join(', ') || '—' }}</dd>
           </div>
         </dl>
         <div class="submission" :aria-busy="pending">
           <button class="btn btn-secondary" type="button" :disabled="pending || disabled || !admin"
-            @click="emit('submit', 'revoke-admin')">{{ label('revoke') }}</button>
+            @click="emit('submit', 'revoke-admin')">{{ text('users_revoke_admin', 'Revoke admin rights') }}</button>
           <button class="btn btn-danger" type="button" :disabled="pending || disabled || admin"
             @click="emit('submit', 'disable')">
-            <UserIcon name="disable" aria-hidden="true" />{{ label('confirmDisable') }}
+            <UserIcon name="disable" aria-hidden="true" />{{ text('users_confirm_disable', 'Confirm disable user') }}
           </button>
         </div>
       </div>

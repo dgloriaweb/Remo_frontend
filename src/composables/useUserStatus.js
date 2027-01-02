@@ -2,11 +2,15 @@ import { ref } from 'vue'
 import { api_http, pathWithId } from '../lib/http.js'
 import { hasAdminRights } from '../lib/adminRole.js'
 import { useAuthStore } from '../stores/auth.js'
+import { useApplicationStore } from '../stores/application.js'
 import { showFlash } from '../lib/flash.js'
-import { label } from '../preview/labels.js'
+import { interface_language, translate } from '../lib/translations.js'
+
+const text = (key, fallback) => translate(key, fallback, interface_language.value)
 
 export function useUserStatus() {
   const auth = useAuthStore()
+  const application = useApplicationStore()
   const pending = ref(false)
 
   async function submit(row, action) {
@@ -25,6 +29,7 @@ export function useUserStatus() {
     try {
       const path = pathWithId(import.meta.env.VITE_ADMIN_USERS_PATH + '/{id}/' + action, id)
       const { data, status } = await api_http.post(path, undefined, {
+        params: { application_id: application.application_id },
         headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
       })
       if (auth.token !== token || !auth.can_manage_users) return
@@ -55,11 +60,17 @@ export function useUserStatus() {
         row.account_status = row.status = 'Disabled'
         user.is_active = false
       }
-      showFlash('success', label(enable ? 'enabledSuccess' : revoke ? 'revoked' : 'disabledSuccess'))
+      showFlash('success', text(
+        enable ? 'users_enabled_success' : revoke ? 'users_revoke_success' : 'users_disabled_success',
+        enable ? 'User enabled.' : revoke ? 'Admin rights revoked.' : 'User disabled.',
+      ))
     } catch (error) {
       if (auth.token !== token || error.response?.status === 401) return
       showFlash('error', error.response?.data?.message ||
-        label(enable ? 'enableError' : revoke ? 'revokeError' : 'disableError'))
+        text(
+          enable ? 'users_enable_error' : revoke ? 'users_revoke_error' : 'users_disable_error',
+          enable ? 'Could not enable the user.' : revoke ? 'Could not revoke admin rights.' : 'Could not disable the user.',
+        ))
     } finally {
       pending.value = false
     }
