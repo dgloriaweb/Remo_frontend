@@ -4,11 +4,9 @@
 # Build output
 /dist/
 
-# Local environment files. Keep the example template in version control.
+# Local environment files.
 .env
 .env.*
-.env.production
-!.env.example
 
 # Local tooling and operating system files
 .vscode/

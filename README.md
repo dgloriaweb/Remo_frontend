@@ -8,7 +8,7 @@ phpmyadmin url: http://localhost/phpmyadmin/
 
 ## Frontend endpoints
 
-Vite reads public defaults from **.env.example**. Override individual settings in **.env.local** or the deployment environment. Restart Vite or rebuild after changes. Keep secrets out of **VITE\_\*** variables. Paths containing **{id}** use the selected record's ID.
+Use `.env` for local development. For live builds, `npm run build` loads `.env.production` over any shared settings in `.env`. Both files are ignored by Git. On a hosted build service, supply the production settings as build environment variables. Restart Vite or rebuild after changes. Keep secrets out of **VITE\_\*** variables. Paths containing **{id}** use the selected record's ID.
 
 The password reset form uses Laravel's same-origin web routes. Vite proxies them during development. In production, route those paths to Laravel before the SPA fallback. Laravel's **FRONTEND_URL** and reset link path must match the deployed frontend.
 

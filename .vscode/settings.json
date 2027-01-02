@@ -1,4 +1,13 @@
 {
     "chat.editor.fontSize": 16,
-    "chat.fontSize": 16
+    "chat.fontSize": 16,
+    
+    "workbench.colorCustomizations": {
+        "titleBar.activeBackground": "#F4A69A",
+        "titleBar.inactiveBackground": "#F4A69A",
+        "titleBar.activeForeground": "#222222",
+        "titleBar.inactiveForeground": "#222222",
+        "window.activeBorder": "#F4A69A",
+        "window.inactiveBorder": "#F4A69A"
+    }
 }

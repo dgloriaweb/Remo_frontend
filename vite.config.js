@@ -1,14 +1,18 @@
-import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-import { parseEnv } from 'node:util'
 import vue from '@vitejs/plugin-vue'
-import { defineConfig, loadEnv, normalizePath } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 
 export default defineConfig(({ mode }) => {
-  const defaultsPath = fileURLToPath(new URL('./.env.example', import.meta.url))
-  const defaults = parseEnv(readFileSync(defaultsPath, 'utf8'))
-  const env = { ...defaults, ...loadEnv(mode, process.cwd(), '') }
-  const port = Number(env.DEV_PORT)
+  const env = loadEnv(mode, process.cwd(), ['DEV_PORT', 'VITE_'])
+  const port = Number(env.DEV_PORT) || 5175
+  return {
+    plugins: [vue()],
+    cacheDir: 'node_modules/.vite-remo',
+    server: { host: true, port, strictPort: true, proxy: mode === 'development' ? createProxy(env) : {} },
+    preview: { port, strictPort: true },
+  }
+})
+
+function createProxy(env) {
   const target = env.VITE_DEV_PROXY_TARGET
   const proxy = {}
   for (const path of [env.VITE_CSRF_COOKIE_PATH, env.VITE_FORGOT_PASSWORD_PATH, env.VITE_RESET_PASSWORD_PATH]) {
@@ -40,22 +44,5 @@ export default defineConfig(({ mode }) => {
     }
   }
 
-  return {
-    plugins: [
-      vue(),
-      {
-        name: 'watch-env-defaults',
-        apply: 'serve',
-        configResolved(config) {
-          config.configFileDependencies.push(normalizePath(defaultsPath))
-        },
-      },
-    ],
-    cacheDir: 'node_modules/.vite-remo',
-    define: Object.fromEntries(Object.keys(defaults)
-      .filter(key => key.startsWith('VITE_'))
-      .map(key => [`import.meta.env.${key}`, JSON.stringify(env[key])])),
-    server: { host: true, port, strictPort: true, proxy },
-    preview: { port, strictPort: true },
-  }
-})
+  return proxy
+}
