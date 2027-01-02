@@ -112,7 +112,7 @@ async function on_submit() {
 
   try {
     const { application_id } = application_store
-    await api_http.post(import.meta.env.VITE_ENTRIES_PATH, payload_preview.value, {
+    await api_http.post('/entries', payload_preview.value, {
       params: { application_id },
       headers: {
         Accept: 'application/json',

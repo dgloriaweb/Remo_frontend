@@ -19,7 +19,7 @@ const request = new AbortController()
 onUnmounted(() => request.abort())
 onMounted(async () => {
   try {
-    const path = pathWithId(import.meta.env.VITE_DISCUSSIONS_PATH, props.entry.entry_id)
+    const path = pathWithId('/entries/{id}/discussions', props.entry.entry_id)
     const { data } = await api_http.get(path, {
       headers: auth.token ? { Authorization: `Bearer ${auth.token}` } : {},
       signal: request.signal,

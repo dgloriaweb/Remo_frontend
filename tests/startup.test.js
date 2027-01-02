@@ -9,7 +9,6 @@ test('application context gates startup', async (t) => {
     define: {
       'import.meta.env.VITE_DEV_PROXY_TARGET': '"http://127.0.0.1:8000"',
       'import.meta.env.VITE_API_BASE_URL': '"/api"',
-      'import.meta.env.VITE_APPLICATION_CONTEXT_PATH': '"/application-context"',
     },
     server: { middlewareMode: true, ws: false, watch: null },
     optimizeDeps: { noDiscovery: true },

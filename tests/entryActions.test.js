@@ -8,11 +8,6 @@ test('My Content actions', async (t) => {
   const server = await createServer({
     configFile: false,
     envDir: false,
-    define: {
-      'import.meta.env.VITE_ENTRY_PATH': '"/entries/{id}"',
-      'import.meta.env.VITE_ENTRY_DELETE_PATH': '"/entries/{id}/delete"',
-      'import.meta.env.VITE_ENTRY_DELETE_CONFIRMATION_PATH': '"/entries/{id}/delete-confirmation"',
-    },
     server: { middlewareMode: true, ws: false, watch: null },
     optimizeDeps: { noDiscovery: true },
   })

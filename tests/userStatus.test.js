@@ -7,9 +7,6 @@ test('Enable user action', async t => {
   const server = await createServer({
     configFile: false,
     envDir: false,
-    define: {
-      'import.meta.env.VITE_ADMIN_USERS_PATH': '"/admin/users"',
-    },
     server: { middlewareMode: true, ws: false, watch: null },
     optimizeDeps: { noDiscovery: true },
   })

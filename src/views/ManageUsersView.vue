@@ -47,7 +47,7 @@ async function unlock(user, attempt) {
 
   unlocking.value = attempt.id
   try {
-    const { data } = await api_http.post(pathWithId(import.meta.env.VITE_ADMIN_UNLOCK_PATH, attempt.id), undefined, {
+    const { data } = await api_http.post(pathWithId('/admin/login-lockouts/{id}/unlock', attempt.id), undefined, {
       headers: adminHeaders(),
     })
     if (data?.success !== true) throw new Error('Unlock not confirmed')
@@ -86,7 +86,7 @@ async function addAdmin(user) {
 
   promoting.value = user.id
   try {
-    const { data } = await api_http.post(pathWithId(import.meta.env.VITE_ADMIN_PROMOTE_PATH, user.id), undefined, {
+    const { data } = await api_http.post(pathWithId('/admin/users/{id}/promote', user.id), undefined, {
       params: { application_id: application.application_id },
       headers: adminHeaders(),
     })
@@ -130,7 +130,7 @@ async function getHelpPage(path, page, signal) {
   // User and lockout pages have different sort orders.
   const rows = []
   for (let number = 1; pending.size; number++) {
-    const usersPage = await getApplicationPage(import.meta.env.VITE_ADMIN_USERS_PATH, number, signal)
+    const usersPage = await getApplicationPage('/admin/users', number, signal)
     for (const { user, attempt } of usersPage.rows) {
       const lockout = pending.get(user.id)
       if (!lockout) continue
@@ -202,7 +202,7 @@ const eventPage = computed(() => ({
 }))
 
 async function loadUsers(page = 1) {
-  const path = props.help ? import.meta.env.VITE_ADMIN_LOCKOUTS_PATH : import.meta.env.VITE_ADMIN_USERS_PATH
+  const path = props.help ? '/admin/login-lockouts' : '/admin/users'
   if (panel.value?.type === 'status' || page !== users.state.page) closePanel()
   if (!await users.load(path, page) || !selected.value) return
   const row = users.state.rows.find(row => row.user.id === selected.value.id)
@@ -236,7 +236,7 @@ function enableUser(user) {
 }
 
 function loadEvents(page = 1) {
-  return events.load(pathWithId(import.meta.env.VITE_ADMIN_EVENTS_PATH, selected.value.id), page)
+  return events.load(pathWithId('/admin/users/{id}/events', selected.value.id), page)
 }
 
 watch(allowed, permitted => {

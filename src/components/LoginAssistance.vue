@@ -4,7 +4,7 @@ import { auth_http } from '../lib/http.js'
 
 const props = defineProps({ email: String })
 const emit = defineEmits(['unlocked'])
-const path = import.meta.env.VITE_AUTH_ASSISTANCE_PATH
+const path = '/login-assistance'
 const requested = ref(false)
 const sent = ref(false)
 const busy = ref(false)

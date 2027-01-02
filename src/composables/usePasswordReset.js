@@ -18,8 +18,8 @@ export function usePasswordReset() {
     error.value = ''
     try {
       // Laravel's web routes use the session cookie and Axios's same-origin XSRF header.
-      await axios.get(import.meta.env.VITE_CSRF_COOKIE_PATH)
-      const path = payload.token ? import.meta.env.VITE_RESET_PASSWORD_PATH : import.meta.env.VITE_FORGOT_PASSWORD_PATH
+      await axios.get('/sanctum/csrf-cookie')
+      const path = payload.token ? '/reset-password' : '/forgot-password'
       const { data } = await axios.post(path, payload, { headers: { Accept: 'application/json' } })
       if (!data?.status) throw new Error('Unexpected password reset response')
       sent.value = !payload.token

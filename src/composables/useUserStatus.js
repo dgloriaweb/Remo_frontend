@@ -27,7 +27,7 @@ export function useUserStatus() {
 
     pending.value = true
     try {
-      const path = pathWithId(import.meta.env.VITE_ADMIN_USERS_PATH + '/{id}/' + action, id)
+      const path = pathWithId(`/admin/users/{id}/${action}`, id)
       const { data, status } = await api_http.post(path, undefined, {
         params: { application_id: application.application_id },
         headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },

@@ -1,8 +1,7 @@
 import { clearStoredSession } from './lib/storage.js'
 
 const base = import.meta.env.VITE_API_BASE_URL.replace(/\/$/, '')
-const path = import.meta.env.VITE_APPLICATION_CONTEXT_PATH.replace(/^\//, '')
-const context_url = `${base}/${path}`
+const context_url = `${base}/application-context`
 
 const unavailable = 'Application unavailable. Please try again later.'
 const connection_failed = 'We couldn’t reach the application server. Please try again later.'

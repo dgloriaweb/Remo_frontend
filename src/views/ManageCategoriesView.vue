@@ -88,7 +88,7 @@ async function loadCategories() {
   loading.value = true
   listError.value = ''
   try {
-    const { data } = await api_http.get(import.meta.env.VITE_CATEGORIES_PATH, {
+    const { data } = await api_http.get('/categories', {
       params: { application_id: applicationId.value },
       headers: headers(),
     })

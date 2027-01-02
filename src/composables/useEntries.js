@@ -10,9 +10,8 @@ export function useEntries({ ownOnly = false, token } = {}) {
 
   onMounted(async () => {
     const { application_id } = application_store
-    const path = ownOnly ? import.meta.env.VITE_MY_ENTRIES_PATH : import.meta.env.VITE_ENTRIES_PATH
+    const path = ownOnly ? '/user/entries' : '/entries'
     try {
-      if (!path) throw new Error('Missing entries endpoint. Restart Vite to reload the environment.')
       if (ownOnly && !token) throw new Error('Missing access token')
       const response = await api_http.get(path, {
         headers: ownOnly ? { Authorization: `Bearer ${token}` } : {},

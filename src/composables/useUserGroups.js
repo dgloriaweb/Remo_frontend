@@ -7,7 +7,7 @@ export function useUserGroups() {
 
   onMounted(async () => {
     try {
-      const response = await api_http.get(import.meta.env.VITE_USER_GROUPS_PATH)
+      const response = await api_http.get('/user-groups')
       user_groups.value = Array.isArray(response.data) ? response.data : response.data.data
       if (!Array.isArray(user_groups.value)) {
         throw new Error('Unexpected user groups response')

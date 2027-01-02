@@ -68,7 +68,7 @@ export function useEntryActions(entries) {
     const config = beginRequest();
     const description = draft.value;
     try {
-      const path = pathWithId(import.meta.env.VITE_ENTRY_PATH, entry.entry_id);
+      const path = pathWithId("/entries/{id}", entry.entry_id);
       const response = await api_http.put(path, { description }, config);
       if (config.signal.aborted) return;
       const updated = response.data?.data ?? response.data;
@@ -113,10 +113,10 @@ export function useEntryActions(entries) {
     const id = Number(entry.entry_id);
     try {
       const confirmPath = pathWithId(
-        import.meta.env.VITE_ENTRY_DELETE_CONFIRMATION_PATH,
+        "/entries/{id}/delete-confirmation",
         id,
       );
-      const path = pathWithId(import.meta.env.VITE_ENTRY_DELETE_PATH, id);
+      const path = pathWithId("/entries/{id}/delete", id);
       const confirmation = await api_http.post(
         confirmPath,
         { confirm: true },

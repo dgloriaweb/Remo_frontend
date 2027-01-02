@@ -6,8 +6,8 @@ import { interface_language, translate } from '../lib/translations.js'
 import { useApplicationStore } from './application.js'
 import { migrateSessionStorageKey, session_token_key, session_user_key } from '../lib/storage.js'
 
-const login_path = import.meta.env.VITE_AUTH_LOGIN_PATH
-const register_path = import.meta.env.VITE_AUTH_REGISTER_PATH
+const login_path = '/login'
+const register_path = '/register'
 
 migrateSessionStorageKey(session_token_key, ['feedback.auth.token'])
 migrateSessionStorageKey(session_user_key, ['feedback.auth.user'])
@@ -51,7 +51,7 @@ export const useAuthStore = defineStore('auth', {
       let allowed = false
       try {
         const { application_id } = useApplicationStore()
-        const { data } = await auth_http.get(import.meta.env.VITE_ADMIN_ACCESS_PATH, {
+        const { data } = await auth_http.get('/user/admin-access', {
           headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
           params: { application_id },
         })
@@ -158,7 +158,7 @@ export const useAuthStore = defineStore('auth', {
       const token = this.token
       const { data } = await auth_http.request({
         method,
-        url: import.meta.env.VITE_USERNAME_PATH,
+        url: '/user/name',
         headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
         data: payload,
       })
@@ -174,7 +174,7 @@ export const useAuthStore = defineStore('auth', {
     async logout() {
       try {
         if (this.token) {
-          await auth_http.post(import.meta.env.VITE_AUTH_LOGOUT_PATH, {}, {
+          await auth_http.post('/logout', {}, {
             headers: { Authorization: `Bearer ${this.token}` },
           })
         }
